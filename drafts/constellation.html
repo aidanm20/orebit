@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orebit · Constellation mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<!-- Liquid texture adapted from collidingScopes/liquid-logo (MIT, (c) 2025 Alan Ang) -->
+<style>
+*{box-sizing:border-box;min-width:0}
+:root{--acc:#c6ff3d;--fg:#ededed;--mut:#6c6c6c;--line:#1f1f1f}
+body{margin:0;background:#000;color:var(--fg);font:14px/1.45 'JetBrains Mono',monospace;overflow:hidden;height:100vh}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 380px;height:100vh}
+@media(max-width:860px){body{overflow:auto;height:auto}.app{grid-template-columns:1fr;height:auto}.sky{height:62vh}}
+.sky{position:relative}
+#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.hud{position:absolute;left:24px;top:20px;pointer-events:none}
+.hud small{display:block;font-size:11px;letter-spacing:.2em;color:#555}
+.hud b{display:block;font-size:40px;font-weight:400;letter-spacing:-.04em;line-height:1.1}
+.hud span{font-size:12px;color:var(--mut)}.hud span em{color:var(--acc);font-style:normal}
+.hint{position:absolute;left:24px;bottom:20px;font-size:11.5px;color:#555;letter-spacing:.04em;pointer-events:none}
+.hint i{font-style:normal;color:#888}
+.panel{border-left:1px solid var(--line);padding:22px 22px 28px;overflow-y:auto;position:relative}
+.panel::before,.panel::after{content:'';position:absolute;width:14px;height:14px;border:2px solid var(--acc)}
+.panel::before{top:10px;left:10px;border-right:0;border-bottom:0}
+.panel::after{bottom:10px;right:10px;border-left:0;border-top:0}
+.kick{font-size:11px;letter-spacing:.2em;color:#555;text-transform:uppercase}
+h1{font-size:22px;font-weight:600;margin:6px 0 2px;letter-spacing:-.02em}
+.sub{color:var(--mut);font-size:12.5px;margin:0 0 18px}
+.bonus{border:1px solid var(--line);padding:10px 12px;margin-bottom:20px;font-size:12.5px}
+.bonus b{color:var(--acc);font-weight:600}
+.sec{margin-top:18px}
+.sec h2{font-size:11px;letter-spacing:.2em;color:#666;text-transform:uppercase;font-weight:400;margin:0 0 8px;display:flex;justify-content:space-between}
+.sec h2 span{letter-spacing:.04em}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px dashed #1d1d1d}
+.row:last-child{border-bottom:0}
+.row h3{margin:0;font-size:13.5px;font-weight:600}
+.row p{margin:1px 0 0;font-size:11.5px;color:var(--mut)}
+.row.on h3{color:var(--acc)}
+.row.on h3::before{content:'▸ '}
+.buy{font-size:13px;font-weight:600;color:#444;padding:6px 0;white-space:nowrap}
+.buy::before{content:'[ '}.buy::after{content:' ]'}
+.buy.ok{color:var(--acc)}
+.buy.cur{color:#888}
+.buy:disabled{cursor:default}
+.sw{display:flex;gap:6px;flex-wrap:wrap}
+.sw button{width:30px;height:30px;border:1px solid #262626;display:grid;place-items:center}
+.sw button i{width:14px;height:14px;transform:rotate(45deg);display:block}
+.sw button.on{border-color:var(--acc)}
+.sw .liq{width:auto;padding:0 10px;font-size:11px;letter-spacing:.1em;color:#888}
+.sw .liq.on{color:var(--acc)}
+.pat{display:grid;gap:6px}
+.pat div{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:#555;padding:7px 10px;border:1px dashed #1f1f1f}
+.pat div.on{color:var(--fg);border:1px solid var(--acc)}
+.pat div.on b{color:var(--acc)}
+.pat b{font-weight:600}
+.big{width:100%;height:44px;margin-top:8px;background:var(--acc);color:#000;font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:12.5px}
+.big:disabled{background:none;border:1px solid #2a2a2a;color:#555;cursor:default}
+.ghost{width:100%;height:40px;margin-top:8px;border:1px solid #2a2a2a;color:#888;letter-spacing:.14em;text-transform:uppercase;font-size:12px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#000;border:1px solid var(--acc);color:var(--acc);padding:9px 14px;font-size:12.5px;letter-spacing:.04em;opacity:0;transition:opacity .2s;pointer-events:none;z-index:5}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="app">
+ <div class="sky"><canvas id="c" aria-label="Your constellation"></canvas>
+  <div class="hud"><small>GOLD // RESERVE</small><b id="gold">0</b><span>sky bonus <em id="tot">+0%</em> income</span></div>
+  <div class="hint"><i>click</i> a star to build · <i>drag</i> star → star to link · <i>click</i> a ＋ to found a star</div>
+ </div>
+ <aside class="panel" id="panel"></aside>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+{
+const TAU=Math.PI*2,DPR=Math.min(2,window.devicePixelRatio||1);
+const $=s=>document.querySelector(s);
+/* ---------- geometry (Liquid Line ores) ---------- */
+const reg=(n,r=1,rot=-Math.PI/2)=>Array.from({length:n},(_,i)=>[Math.cos(rot+i/n*TAU)*r,Math.sin(rot+i/n*TAU)*r]);
+const starO=(n,ri,rot=-Math.PI/2)=>Array.from({length:2*n},(_,i)=>{const a=rot+i/(2*n)*TAU,r=i%2?ri:1;return[Math.cos(a)*r,Math.sin(a)*r]});
+const xf=(p,s=1,r=0)=>p.map(([x,y])=>[(x*Math.cos(r)-y*Math.sin(r))*s,(x*Math.sin(r)+y*Math.cos(r))*s]);
+const L=(p,a=1,w=1,cl=1)=>({p,a,w,cl});
+function ringed(sh,count,time){const n=sh.length,out=[L(sh)],st=.8/(count+1);for(let k=1;k<=count;k++)out.push(L(xf(sh,1-st*k,k*Math.PI/n+time*.15*(k%2?1:-1)),.85-.1*k,.7));
+ for(const v of sh)out.push(L([[0,0],v],.3,.45,0));return out}
+function brilliant(n,rot=0){const A=i=>-Math.PI/2+rot+i*TAU/n,P=(a,r)=>[Math.cos(a)*r,Math.sin(a)*r];
+ const T=[...Array(n)].map((_,j)=>P(A(j+.5),.5)),St=[...Array(n)].map((_,j)=>P(A(j),.76)),G=[...Array(2*n)].map((_,i)=>P(A(i/2),i%2?1:.94));
+ const out=[L(T,1,.9),L(G,1,1.1)];for(let j=0;j<n;j++){const jn=(j+1)%n;out.push(L([St[j],T[j],St[jn]],.8,.6,0),L([G[(2*j-1+2*n)%(2*n)],St[j],G[2*j+1]],.65,.55,0),L([T[j],G[2*j+1]],.35,.45,0))}return out}
+
+/* ---------- design data ---------- */
+const CORES={
+ ember:{n:'Ember',d:v=>`+${v}% all income`,base:10,hue:18,g:t=>ringed(reg(3),2,t)},
+ prism:{n:'Prism',d:v=>`Ore appears ${v}% faster`,base:6,hue:190,g:t=>ringed(reg(6),3,t)},
+ pulse:{n:'Pulse',d:v=>`Combos last +${(v/10).toFixed(1)}s`,base:3,hue:285,g:t=>ringed(starO(6,.58),3,t)},
+ forge:{n:'Forge',d:v=>`Crafts a catalyst every ${Math.round(300/(v/10))}s`,base:10,hue:38,g:t=>brilliant(8,t*.05)},
+ beacon:{n:'Beacon',d:v=>`Merchant orders pay +${v*2}%`,base:12,hue:150,g:t=>[...brilliant(12,-t*.04),L(xf(starO(12,.8),1.12,t*.3),.35,.6)]}};
+const MOONS={
+ geode:{n:'Geode moon',d:'+5% geode chance',sh:reg(4,1,0)},
+ spark:{n:'Spark moon',d:'+2% chance new ore spawns a tier higher',sh:reg(3)},
+ echo:{n:'Echo moon',d:'+3% chance a merge makes two',sh:[[0,-1],[.6,0],[0,1],[-.6,0]]}};
+const HUES=[18,38,150,190,222,285,330];
+const SLOTS=[[.5,.46],[.3,.3],[.7,.28],[.22,.64],[.46,.76],[.74,.66],[.12,.4],[.88,.46],[.58,.14],[.36,.56]];
+const PATTERNS=[
+ {id:'tri',n:'TRIANGULUM',d:'3 stars all linked to each other',b:'+25% all income'},
+ {id:'chain',n:'SERPENS',d:'a chain of 5 linked stars',b:'+1 catalyst slot'},
+ {id:'hub',n:'CORONA HUB',d:'one star linked to 4 others',b:'events last 50% longer'},
+ {id:'twin',n:'GEMINI',d:'two linked stars with the same core',b:'that core ×2'}];
+const S={gold:420000,stars:[{slot:0,core:'forge',rings:2,moons:['geode','echo'],corona:true,hue:null,liquid:true},{slot:1,core:'ember',rings:1,moons:['spark'],corona:false,hue:null,liquid:false},{slot:2,core:'prism',rings:0,moons:[],corona:false,hue:null,liquid:false}],links:[[0,1]],sel:0};
+const starAt=slot=>S.stars.findIndex(s=>s.slot===slot);
+const foundCost=()=>Math.round(40000*1.8**(S.stars.length-1));
+const ringCost=s=>Math.round(15000*2.2**s.rings);
+const MOONCOST=25000,LIQCOST=120000,SWAPCOST=10000;
+const val=s=>Math.round(CORES[s.core].base*(1+.5*s.rings));
+const fmt=n=>n>=1e6?(n/1e6).toFixed(2)+'M':n>=1e3?(n/1e3).toFixed(n>=1e5?0:1)+'K':String(n);
+const pay=c=>{if(S.gold<c){toast('Not enough gold');return false}S.gold-=c;return true};
+
+/* ---------- patterns ---------- */
+function adj(){const A=S.stars.map(()=>new Set());for(const[a,b]of S.links){A[a].add(b);A[b].add(a)}return A}
+function patterns(){const A=adj(),n=S.stars.length,on=new Set(),hot=new Set(),mark=(...p)=>{for(let i=0;i<p.length-1;i++)hot.add(key(p[i],p[i+1]))};
+ for(let a=0;a<n;a++)for(const b of A[a])for(const c of A[b])if(c!==a&&A[c].has(a)){on.add('tri');mark(a,b,c,a)}
+ const dfs=(p)=>{if(p.length===5){on.add('chain');mark(...p);return true}for(const x of A[p[p.length-1]])if(!p.includes(x)&&dfs([...p,x]))return true;return false};
+ for(let a=0;a<n&&!on.has('chain');a++)dfs([a]);
+ for(let a=0;a<n;a++)if(A[a].size>=4){on.add('hub');for(const b of A[a])mark(a,b)}
+ for(const[a,b]of S.links)if(S.stars[a].core===S.stars[b].core){on.add('twin');mark(a,b)}
+ return{on,hot}}
+const key=(a,b)=>a<b?a+'-'+b:b+'-'+a;
+
+/* ---------- liquid ---------- */
+const GLS=512,glc=document.createElement('canvas');glc.width=glc.height=GLS;const gl=glc.getContext('webgl',{preserveDrawingBuffer:true});const U={};
+if(gl){const FS=`precision highp float;uniform vec2 R;uniform float T,seed;uniform vec3 c0,c1,c2;
+vec4 th(vec4 x){vec4 e=exp(2.*clamp(x,-9.,9.));return(e-1.)/(e+1.);}
+void main(){vec2 p=(gl_FragCoord.xy*2.-R)/R.y;float t=T*.45+seed;float an=seed*1.7+t*.05;p=mat2(cos(an),sin(an),-sin(an),cos(an))*p;
+ float lx=abs(.7-dot(p,p));vec2 v=p*(1.-lx)/.2+vec2(seed+t*.4);float ph=sin(t*.8)*.9;vec4 o=vec4(0.);
+ for(float i=1.;i<9.;i++){v+=cos(v.yx*i+vec2(0.,i)+ph)/i+.7;o+=(sin(vec4(v.x,v.y,v.y,v.x))+1.)*abs(v.x-v.y);}
+ o=th(2.*exp(lx-p.y*vec4(-1.,1.,2.,0.)*.6)/o);float f=clamp(dot(o.rgb,vec3(.3,.45,.25)),0.,1.);
+ gl_FragColor=vec4(f<.5?mix(c0,c1,f*2.):mix(c1,c2,(f-.5)*2.),1.);}`;
+ const sh=(ty,src)=>{const s=gl.createShader(ty);gl.shaderSource(s,src);gl.compileShader(s);return s};
+ const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);gl.useProgram(pr);
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+ for(const n of['R','T','seed','c0','c1','c2'])U[n]=gl.getUniformLocation(pr,n)}
+function hsl2rgb(h,s,l){h=((h%360)+360)%360/360;s/=100;l/=100;const f=n=>{const k=(n+h*12)%12,a=s*Math.min(l,1-l);return l-a*Math.max(-1,Math.min(k-3,9-k,1))};return[f(0),f(8),f(4)]}
+
+/* ---------- drawing ---------- */
+const cv=$('#c'),c=cv.getContext('2d');let W=0,H=0;
+const oc=document.createElement('canvas'),ox=oc.getContext('2d');
+const dust=[...Array(160)].map(()=>[Math.random(),Math.random(),Math.random()*.9+.3,Math.random()]);
+function resize(){const r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR}
+const pos=slot=>[SLOTS[slot][0]*W*DPR,SLOTS[slot][1]*H*DPR];
+const coreR=()=>Math.max(20,Math.min(W*.06,H*.055))*DPR;
+const hueOf=s=>s.hue??CORES[s.core].hue;
+const col=(h,l=66,a=1)=>`hsla(${h},92%,${l}%,${a})`;
+function glow(ctx,P,color,lw,a=1,passes=[[4,.1],[2,.25],[1,1]]){ctx.strokeStyle=color;for(const[m,al]of passes){ctx.globalAlpha=al*a;ctx.lineWidth=lw*m;ctx.stroke(P)}ctx.globalAlpha=1}
+function pathOf(items,R,dx=0,dy=0){const g=new Map();for(const it of items){const k=Math.round(it.a*6)+'|'+it.w;if(!g.has(k))g.set(k,{a:Math.round(it.a*6)/6,w:it.w,P:new Path2D()});const P=g.get(k).P;
+ it.p.forEach(([x,y],i)=>i?P.lineTo(dx+x*R,dy+y*R):P.moveTo(dx+x*R,dy+y*R));if(it.cl)P.closePath()}return[...g.values()]}
+function drawCore(ctx,s,x,y,R,t,lw){const h=hueOf(s);for(const g of pathOf(CORES[s.core].g(t),R,x,y))glow(ctx,g.P,col(h),lw*g.w,g.a)}
+function drawStar(i,t){const s=S.stars[i],[x,y]=pos(s.slot),R=coreR(),h=hueOf(s),lw=1.1*DPR;c.lineJoin='round';c.lineCap='round';
+ if(s.corona){const P=new Path2D(),n=28;for(let k=0;k<n;k++){const a=k/n*TAU+t*.04,r1=R*1.25,r2=R*(k%2?1.55:1.95+.15*Math.sin(t*1.5+k));P.moveTo(x+Math.cos(a)*r1,y+Math.sin(a)*r1);P.lineTo(x+Math.cos(a)*r2,y+Math.sin(a)*r2)}glow(c,P,col(h+20,72),lw*.6,.55)}
+ const rings=[];for(let k=1;k<=s.rings;k++){const rr=R*(1.45+.42*k),mi=.28+.12*k,az=k*1.15+t*.03*(k%2?1:-1);rings.push([rr,mi,az]);
+  const P=new Path2D();P.ellipse(x,y,rr,rr*mi,az,0,TAU);glow(c,P,col(h+30*k,70),lw*.7,.5)}
+ if(s.liquid&&gl){const S2=Math.ceil(R*2.3);if(oc.width!==S2){oc.width=oc.height=S2}ox.clearRect(0,0,S2,S2);ox.lineJoin='round';drawCore(ox,s,S2/2,S2/2,R,t,lw);
+  gl.viewport(0,0,S2,S2);gl.uniform2f(U.R,S2,S2);gl.uniform1f(U.T,t);gl.uniform1f(U.seed,i*7.3);gl.uniform3fv(U.c0,hsl2rgb(h-30,95,52));gl.uniform3fv(U.c1,hsl2rgb(h+40,100,64));gl.uniform3fv(U.c2,[1,.97,.95]);gl.drawArrays(gl.TRIANGLES,0,3);
+  ox.globalCompositeOperation='source-atop';ox.drawImage(glc,0,GLS-S2,S2,S2,0,0,S2,S2);ox.globalCompositeOperation='source-over';c.drawImage(oc,x-S2/2,y-S2/2)}
+ else drawCore(c,s,x,y,R,t,lw);
+ s.moons.forEach((m,j)=>{const[rr,mi,az]=rings[j]||[R*1.6,.3,0],a=t*(.7/(j+1))+j*2.1,ex=Math.cos(a)*rr,ey=Math.sin(a)*rr*mi,
+  mx=x+ex*Math.cos(az)-ey*Math.sin(az),my=y+ex*Math.sin(az)+ey*Math.cos(az),P=new Path2D();
+  MOONS[m].sh.forEach(([px,py],k)=>k?P.lineTo(mx+px*R*.2,my+py*R*.2):P.moveTo(mx+px*R*.2,my+py*R*.2));P.closePath();glow(c,P,col(h+60,82),lw*.8,Math.sin(a)<0?.55:1)});
+ if(S.sel===i){const b=R*(1.6+.42*Math.max(1,s.rings)),k=R*.35;c.strokeStyle='#c6ff3d';c.lineWidth=1.5*DPR;c.beginPath();
+  for(const[sx,sy]of[[-1,-1],[1,-1],[1,1],[-1,1]]){c.moveTo(x+sx*b,y+sy*(b-k));c.lineTo(x+sx*b,y+sy*b);c.lineTo(x+sx*(b-k),y+sy*b)}c.stroke();
+  c.fillStyle='#c6ff3d';c.font=`600 ${11*DPR}px JetBrains Mono`;c.fillText(`STAR ${String(i+1).padStart(2,'0')} · ${CORES[s.core].n.toUpperCase()}`,x-b,y-b-8*DPR)}}
+let drag=null,hover=-1,hoverSlot=-1;
+function frame(now){const t=now/1000;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);
+ for(const[x,y,r,ph]of dust){c.globalAlpha=.12+.1*Math.sin(t*.8+ph*9);c.fillStyle='#fff';c.fillRect(x*cv.width,y*cv.height,r*DPR,r*DPR)}c.globalAlpha=1;
+ const{hot}=patterns();
+ for(const[a,b]of S.links){const[x1,y1]=pos(S.stars[a].slot),[x2,y2]=pos(S.stars[b].slot),h=hot.has(key(a,b));c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);
+  if(h){c.setLineDash([6*DPR,6*DPR]);c.lineDashOffset=-t*20*DPR;c.strokeStyle='#c6ff3d';c.globalAlpha=.75}else{c.strokeStyle='#fff';c.globalAlpha=.2}c.lineWidth=1*DPR;c.stroke();c.setLineDash([]);c.globalAlpha=1}
+ if(drag&&drag.moved){const[x1,y1]=pos(S.stars[drag.i].slot);c.beginPath();c.moveTo(x1,y1);c.lineTo(drag.x,drag.y);c.strokeStyle='#c6ff3d';c.globalAlpha=.6;c.setLineDash([3*DPR,5*DPR]);c.stroke();c.setLineDash([]);c.globalAlpha=1}
+ SLOTS.forEach((_,slot)=>{if(starAt(slot)>=0)return;const[x,y]=pos(slot),k=7*DPR,on=hoverSlot===slot||S.sel===-1-slot;c.strokeStyle=on?'#c6ff3d':'#3a3a3a';c.lineWidth=1*DPR;c.beginPath();c.moveTo(x-k,y);c.lineTo(x+k,y);c.moveTo(x,y-k);c.lineTo(x,y+k);c.stroke();
+  if(on){c.fillStyle='#c6ff3d';c.font=`600 ${10.5*DPR}px JetBrains Mono`;c.fillText(`FOUND STAR [ ${fmt(foundCost())} ]`,x+12*DPR,y-10*DPR)}});
+ S.stars.forEach((_,i)=>drawStar(i,t));
+ requestAnimationFrame(frame)}
+
+/* ---------- input ---------- */
+function hit(e){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*DPR,y=(e.clientY-r.top)*DPR,R=coreR()*1.4;
+ const i=S.stars.findIndex(s=>{const[sx,sy]=pos(s.slot);return Math.hypot(sx-x,sy-y)<R});const slot=i<0?SLOTS.findIndex((_,k)=>{const[sx,sy]=pos(k);return starAt(k)<0&&Math.hypot(sx-x,sy-y)<16*DPR}):-1;return{x,y,i,slot}}
+cv.addEventListener('pointerdown',e=>{const h=hit(e);if(h.i>=0){drag={i:h.i,x:h.x,y:h.y,sx:h.x,sy:h.y,moved:false};cv.setPointerCapture(e.pointerId)}else if(h.slot>=0){S.sel=-1-h.slot;panel()}else{S.sel=null;panel()}});
+cv.addEventListener('pointermove',e=>{const h=hit(e);hover=h.i;hoverSlot=h.slot;cv.style.cursor=h.i>=0||h.slot>=0?'pointer':'crosshair';if(drag){drag.x=h.x;drag.y=h.y;if(Math.hypot(h.x-drag.sx,h.y-drag.sy)>8*DPR)drag.moved=true}});
+cv.addEventListener('pointerup',e=>{if(!drag)return;const h=hit(e);
+ if(!drag.moved){S.sel=drag.i;panel()}
+ else if(h.i>=0&&h.i!==drag.i){const k=key(drag.i,h.i),ix=S.links.findIndex(([a,b])=>key(a,b)===k);if(ix>=0){S.links.splice(ix,1);toast('Link removed')}else{S.links.push([drag.i,h.i]);toast('Stars linked');checkNew()}panel()}
+ drag=null});
+let known=patterns().on;
+function checkNew(){const on=patterns().on;for(const p of PATTERNS)if(on.has(p.id)&&!known.has(p.id))toast(`Constellation formed · ${p.n} · ${p.b}`);known=on}
+
+/* ---------- panel ---------- */
+let tt;function toast(m){const el=$('#toast');el.textContent=m;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),2200)}
+const btn=(act,cost,label,cur)=>`<button class="buy ${cur?'cur':S.gold>=cost?'ok':''}" data-act="${act}" ${cur?'disabled':''}>${label??fmt(cost)}</button>`;
+function totals(){const on=patterns().on;let inc=0;S.stars.forEach(s=>{if(s.core==='ember')inc+=val(s)});if(on.has('tri'))inc+=25;return inc}
+function panel(){$('#gold').textContent=fmt(S.gold);$('#tot').textContent='+'+totals()+'%';const p=$('#panel'),on=patterns().on;
+ const patHTML=`<div class="sec"><h2>Constellations<span>${on.size}/${PATTERNS.length}</span></h2><div class="pat">${PATTERNS.map(q=>`<div class="${on.has(q.id)?'on':''}"><span><b>${q.n}</b><br>${q.d}</span><span>${q.b}</span></div>`).join('')}</div></div>`;
+ if(S.sel==null){p.innerHTML=`<div class="kick">Sky 1 · Quarry</div><h1>Your constellation</h1><p class="sub">Gold founds stars. Each star is built from parts that look cool and give bonuses. Link stars to form constellations.</p>
+  <div class="bonus">${S.stars.length} stars · ${S.links.length} links · sky bonus <b>+${totals()}% income</b></div>${patHTML}
+  <div class="sec"><h2>Supernova</h2><p class="sub" style="margin:0">Collapse this sky into stardust (a permanent bonus) and start a new one. Unlocks at 7 stars.</p><button class="big" disabled>Supernova · ${S.stars.length}/7</button></div>`;return}
+ if(S.sel<0){const slot=-1-S.sel,cost=foundCost();p.innerHTML=`<div class="kick">Empty point</div><h1>Found a star</h1><p class="sub">A new star starts as a bare core. Choose its core below once it's lit.</p>
+  <button class="big" data-act="found" ${S.gold<cost?'disabled':''}>Found star · ${fmt(cost)}</button><button class="ghost" data-act="back">Back to sky</button>${patHTML}`;return}
+ const s=S.stars[S.sel],C=CORES[s.core];
+ p.innerHTML=`<div class="kick">Star ${String(S.sel+1).padStart(2,'0')}</div><h1>${C.n} star</h1><p class="sub">${s.rings} ring${s.rings===1?'':'s'} · ${s.moons.length} moon${s.moons.length===1?'':'s'}${s.liquid?' · liquid':''}</p>
+ <div class="bonus">Core bonus · <b>${C.d(val(s))}</b><br><span style="color:#666">rings boost the core by 50% each</span></div>
+ <div class="sec"><h2>Core<span>swap ${fmt(SWAPCOST)}</span></h2>${Object.entries(CORES).map(([k,q])=>`<div class="row ${s.core===k?'on':''}"><div><h3>${q.n}</h3><p>${q.d(q.base)}</p></div>${btn('core:'+k,SWAPCOST,s.core===k?'active':null,s.core===k)}</div>`).join('')}</div>
+ <div class="sec"><h2>Rings<span>${s.rings}/4</span></h2><div class="row"><div><h3>${s.rings<4?'Add ring '+(s.rings+1):'All rings built'}</h3><p>Core bonus ${C.d(val(s))} → ${s.rings<4?C.d(Math.round(C.base*(1+.5*(s.rings+1)))):'max'}</p></div>${s.rings<4?btn('ring',ringCost(s)):btn('',0,'max',1)}</div></div>
+ <div class="sec"><h2>Moons<span>${s.moons.length}/${Math.min(3,s.rings)} · need a ring each</span></h2>${Object.entries(MOONS).map(([k,m])=>{const has=s.moons.includes(k),can=s.moons.length<Math.min(3,s.rings);return`<div class="row ${has?'on':''}"><div><h3>${m.n}</h3><p>${m.d}</p></div>${has?btn('',0,'orbiting',1):can?btn('moon:'+k,MOONCOST):btn('',0,'no ring',1)}</div>`}).join('')}</div>
+ <div class="sec"><h2>Colour</h2><div class="sw">${HUES.map(h=>`<button class="${hueOf(s)===h&&!s.liquid?'on':''}" data-act="hue:${h}" aria-label="Colour"><i style="border:1.5px solid hsl(${h},92%,66%)"></i></button>`).join('')}<button class="liq ${s.liquid?'on':''}" data-act="liquid">${s.liquid?'LIQUID ✓':'LIQUID · '+fmt(LIQCOST)}</button></div></div>
+ <div class="sec"><h2>Corona</h2><div class="row ${s.corona?'on':''}"><div><h3>Solar corona</h3><p>${s.corona?'Equipped':'Unlocked by the achievement "Chain Reaction" (×6 combo)'}</p></div>${s.corona?btn('corona',0,'remove'):btn('corona',0,'equip')}</div></div>
+ <button class="ghost" data-act="back">Back to sky</button>`}
+$('#panel').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const[a,v]=b.dataset.act.split(':'),s=S.stars[S.sel];
+ if(a==='back')S.sel=null;
+ else if(a==='found'){if(pay(foundCost())){S.stars.push({slot:-1-S.sel,core:'ember',rings:0,moons:[],corona:false,hue:null,liquid:false});S.sel=S.stars.length-1;toast('A new star is lit')}}
+ else if(a==='core'){if(pay(SWAPCOST)){s.core=v;checkNew()}}
+ else if(a==='ring'){if(pay(ringCost(s))){s.rings++;toast('Ring added')}}
+ else if(a==='moon'){if(pay(MOONCOST)){s.moons.push(v);toast(MOONS[v].n+' in orbit')}}
+ else if(a==='hue'){s.hue=+v;s.liquid=false}
+ else if(a==='liquid'){if(s.liquid)s.liquid=false;else if(s.bought||pay(LIQCOST)){s.liquid=true;s.bought=true}}
+ else if(a==='corona')s.corona=!s.corona;
+ panel()});
+setInterval(()=>{S.gold+=1270;$('#gold').textContent=fmt(S.gold)},1000);
+addEventListener('resize',resize);resize();panel();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

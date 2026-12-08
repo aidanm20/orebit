@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orebit · Star art variants</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<!-- Liquid texture adapted from collidingScopes/liquid-logo (MIT, (c) 2025 Alan Ang) -->
+<style>
+*{box-sizing:border-box;min-width:0}
+:root{--acc:#c6ff3d;--fg:#ededed;--mut:#6c6c6c}
+body{margin:0;background:#000;color:var(--fg);font:14px/1.45 'JetBrains Mono',monospace}
+nav{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:10;display:flex;gap:2px;padding:4px;background:#000;border:1px solid #262626}
+nav a{color:#888;text-decoration:none;padding:7px 11px;font-size:12px;letter-spacing:.08em;white-space:nowrap}
+nav a:hover{color:var(--acc)}
+section{padding:90px max(5vw,20px) 70px;border-bottom:1px solid #141414}
+.in{max-width:1240px;margin:0 auto}
+.head{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:32px;align-items:center}
+@media(max-width:800px){.head{grid-template-columns:1fr}}
+.kick{font-size:11px;letter-spacing:.2em;color:#555}
+h2{font-size:34px;font-weight:600;letter-spacing:-.03em;margin:8px 0 10px;text-transform:uppercase}
+.lede{color:var(--mut);max-width:58ch;margin:0}
+.hero{position:relative;width:300px;height:300px;border:1px solid #1a1a1a}
+.hero canvas{width:100%;height:100%;display:block}
+.hero::before,.hero::after{content:'';position:absolute;width:14px;height:14px;border:2px solid var(--acc)}
+.hero::before{top:-1px;left:-1px;border-right:0;border-bottom:0}
+.hero::after{bottom:-1px;right:-1px;border-left:0;border-top:0}
+.hero span{position:absolute;left:10px;bottom:8px;font-size:10.5px;letter-spacing:.14em;color:#666}
+.track{margin-top:34px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid #1a1a1a;border-left:1px solid #1a1a1a}
+@media(max-width:900px){.track{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.st{border-right:1px solid #1a1a1a;border-bottom:1px solid #1a1a1a;padding:10px 8px 12px;text-align:center}
+.st canvas{width:100%;aspect-ratio:1;display:block}
+.st b{display:block;font-size:11px;letter-spacing:.14em;color:var(--acc);margin-top:4px}
+.st span{display:block;font-size:11.5px;color:#888;line-height:1.3;margin-top:2px}
+.arrow{font-size:11px;color:#444;letter-spacing:.14em;margin-top:12px}
+</style>
+</head>
+<body>
+<nav><a href="#s1">1 CRYSTAL</a><a href="#s2">2 POLYHEDRA</a><a href="#s3">3 STELLATE</a><a href="#s4">4 SOLAR</a><a href="#s5">5 WEAVE</a></nav>
+<div id="root"></div>
+<script>
+{
+const TAU=Math.PI*2,PHI=(1+Math.sqrt(5))/2,DPR=Math.min(2,window.devicePixelRatio||1);
+/* ---------- geometry ---------- */
+const reg=(n,r=1,rot=-Math.PI/2)=>Array.from({length:n},(_,i)=>[Math.cos(rot+i/n*TAU)*r,Math.sin(rot+i/n*TAU)*r]);
+const starO=(n,ri,rot=-Math.PI/2,s=1)=>Array.from({length:2*n},(_,i)=>{const a=rot+i/(2*n)*TAU,r=(i%2?ri:1)*s;return[Math.cos(a)*r,Math.sin(a)*r]});
+const xf=(p,s=1,r=0)=>p.map(([x,y])=>[(x*Math.cos(r)-y*Math.sin(r))*s,(x*Math.sin(r)+y*Math.cos(r))*s]);
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const L=(p,a=1,w=1,c=1,cl=1)=>({p,a,w,c,cl});
+const D=(d,r=1,a=1,c=1)=>({d,r,a,c});
+const spokes=(sh,a=.3,s=1)=>sh.map(v=>L([[0,0],[v[0]*s,v[1]*s]],a,.45,1,0));
+function starPoly(n,k,s=1,rot=0,a=1,w=1,c=1){const g=gcd(n,k),out=[];for(let j=0;j<g;j++){const p=[];for(let i=0;i<n/g;i++){const v=(j+i*k)%n,an=-Math.PI/2+rot+v/n*TAU;p.push([Math.cos(an)*s,Math.sin(an)*s])}out.push(L(p,a,w,c))}return out}
+function brilliant(n,rot=0,s=1,a0=1,c=1){const A=i=>-Math.PI/2+rot+i*TAU/n,P=(a,r)=>[Math.cos(a)*r*s,Math.sin(a)*r*s];
+ const T=[...Array(n)].map((_,j)=>P(A(j+.5),.5)),St=[...Array(n)].map((_,j)=>P(A(j),.76)),G=[...Array(2*n)].map((_,i)=>P(A(i/2),i%2?1:.94));
+ const out=[L(T,a0,.9,c),L(G,a0,1.1,c)];for(let j=0;j<n;j++){const jn=(j+1)%n;out.push(L([St[j],T[j],St[jn]],.8*a0,.6,c,0),L([G[(2*j-1+2*n)%(2*n)],St[j],G[2*j+1]],.65*a0,.55,c,0),L([T[j],G[2*j+1]],.35*a0,.45,c,0))}return out}
+function pursuit(p,u,N,a0=1,c=1){const out=[];let q=p;for(let k=0;k<N;k++){out.push(L(q,a0*(1-k/N*.55),k?.6:1,c));q=q.map((v,i)=>{const w=q[(i+1)%q.length];return[v[0]+(w[0]-v[0])*u,v[1]+(w[1]-v[1])*u]})}return out}
+function hypo(R,r,d,rot=0,s=1,N=800,a=1,c=1){const span=TAU*r/gcd(R,r),m=R-r+d,p=[];for(let i=0;i<=N;i++){const th=i/N*span;p.push([((R-r)*Math.cos(th)+d*Math.cos((R-r)/r*th))/m,((R-r)*Math.sin(th)-d*Math.sin((R-r)/r*th))/m])}return[L(xf(p,s,rot),a,.75,c,0)]}
+function times(n,m,rot=0,a=.5,s=1,c=1){const P=i=>{const an=-Math.PI/2+rot+i/n*TAU;return[Math.cos(an)*s,Math.sin(an)*s]},out=[];for(let i=0;i<n;i++)out.push(L([P(i),P(i*m%n)],a,.5,c,0));return out}
+function spiral(arms,turns,rot,dir=1,a=.7,c=1,r0=.08,r1=1){const out=[];for(let k=0;k<arms;k++){const p=[];for(let i=0;i<=60;i++){const f=i/60,r=r0*Math.pow(r1/r0,f),th=dir*f*turns*TAU+k/arms*TAU+rot;p.push([Math.cos(th)*r,Math.sin(th)*r])}out.push(L(p,a,.6,c,0))}return out}
+function rays(n,r0,r1,rot,a=.6,c=1,alt=0,t=0){const out=[];for(let k=0;k<n;k++){const an=rot+k/n*TAU,e=alt&&k%2?r0+(r1-r0)*.55:r1+(alt?.06*Math.sin(t*2+k):0);out.push(L([[Math.cos(an)*r0,Math.sin(an)*r0],[Math.cos(an)*e,Math.sin(an)*e]],a,.5,c,0))}return out}
+/* 3D */
+const unit=v=>{const l=Math.hypot(...v);return v.map(x=>x/l)};
+function signs(v){let out=[[]];for(const x of v)out=out.flatMap(o=>x?[[...o,x],[...o,-x]]:[[...o,0]]);return out}
+const cyc=([a,b,c])=>[[a,b,c],[b,c,a],[c,a,b]];
+function edgesMin(V,tol){let m=1e9;const d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);for(let i=0;i<V.length;i++)for(let j=i+1;j<V.length;j++)m=Math.min(m,d(V[i],V[j]));
+ const E=[];for(let i=0;i<V.length;i++)for(let j=i+1;j<V.length;j++)if(d(V[i],V[j])<=m*tol)E.push([i,j]);return E}
+const solid=(V,tol=1.05)=>{V=V.map(unit);return{V,E:edgesMin(V,tol)}};
+const SOL={tetra:solid([[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]]),tetra2:solid([[-1,-1,-1],[-1,1,1],[1,-1,1],[1,1,-1]]),cube:solid(signs([1,1,1])),
+ octa:solid([[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]),icosa:solid(signs([0,1,PHI]).flatMap(cyc)),dodeca:solid([...signs([1,1,1]),...signs([0,1/PHI,PHI]).flatMap(cyc)])};
+{const V=[...SOL.icosa.V,...SOL.icosa.E.map(([i,j])=>unit(SOL.icosa.V[i].map((x,k)=>x+SOL.icosa.V[j][k])))];SOL.geo={V,E:edgesMin(V,1.22)}}
+function P3(v,ax,ay,az=0){let[x,y,z]=v,c=Math.cos(ay),s=Math.sin(ay);[x,z]=[x*c+z*s,-x*s+z*c];c=Math.cos(ax);s=Math.sin(ax);[y,z]=[y*c-z*s,y*s+z*c];c=Math.cos(az);s=Math.sin(az);[x,y]=[x*c-y*s,x*s+y*c];const k=.9/(1-z*.2);return[x*k,y*k,z]}
+const dep=z=>.2+.8*Math.max(0,Math.min(1,(z+1)/2));
+function wire(sol,ax,ay,s=1,c=1,w=1){const P=sol.V.map(v=>P3(v,ax,ay));return sol.E.map(([i,j])=>L([[P[i][0]*s,P[i][1]*s],[P[j][0]*s,P[j][1]*s]],dep((P[i][2]+P[j][2])/2),w,c,0))}
+const TV=[...Array(16)].map((_,i)=>[i&1?1:-1,i&2?1:-1,i&4?1:-1,i&8?1:-1]),TE=[];for(let i=0;i<16;i++)for(let j=i+1;j<16;j++){const x=i^j;if(!(x&(x-1)))TE.push([i,j])}
+function tess(time,s=1,c=1){const a=time*.45,b=time*.27,P=TV.map(([x,y,z,w])=>{let c1=Math.cos(a),s1=Math.sin(a);[x,w]=[x*c1-w*s1,x*s1+w*c1];c1=Math.cos(b);s1=Math.sin(b);[y,z]=[y*c1-z*s1,y*s1+z*c1];const k=1/(2.4-w*.6);return P3([x*k,y*k,z*k],.5,time*.15)});
+ return TE.map(([i,j])=>L([[P[i][0]*s,P[i][1]*s],[P[j][0]*s,P[j][1]*s]],dep((P[i][2]+P[j][2])*1.4),.9,c,0))}
+const r3=t=>[.5+.18*Math.sin(t*.37),t*.45];
+function orbitRing(time,r,tilt,c=2,spin=.3,dots=1){tilt=Math.PI/2-tilt;const pts=[];for(let i=0;i<=72;i++){const a=i/72*TAU;pts.push(P3([Math.cos(a)*r,0,Math.sin(a)*r],tilt,0,spin))}
+ const out=[];for(let i=0;i<72;i+=3){const q=pts.slice(i,i+4);out.push(L(q.map(v=>[v[0],v[1]]),dep(q[1][2])*.8,.55,c,0))}
+ for(let k=0;k<dots;k++){const a=time*.8+k*TAU/dots,q=P3([Math.cos(a)*r,0,Math.sin(a)*r],tilt,0,spin);out.push(D([q[0],q[1]],1.6,dep(q[2]),c))}return out}
+
+/* ---------- the five variants: level 0..6 ---------- */
+const V=[
+ {id:1,name:'Crystal',hue:190,lede:'The star is a cut gem. Each upgrade recuts it with more facets, then grows an outer star crown and a counter-rotating inner gem. Max level runs liquid.',
+  steps:['bare core','first cut','8 facets','star crown','12 facets + inner gem','16 facets + double crown','halo + liquid'],
+  g:(l,t)=>{const r=t*.04;return[
+   ()=>[L(reg(6)),...spokes(reg(6))],
+   ()=>brilliant(6,r),
+   ()=>brilliant(8,r),
+   ()=>[...brilliant(8,r,.88),L(starO(8,.78,-Math.PI/2-r*2,1.08),.5,.6)],
+   ()=>[...brilliant(12,r,.86),L(starO(12,.8,-Math.PI/2-r*2,1.08),.55,.6),...brilliant(6,-r*4,.38,.9,2)],
+   ()=>[...brilliant(16,r,.82),L(starO(16,.82,-Math.PI/2-r*2,1.06),.6,.6),L(starO(16,.86,-Math.PI/2+r*3,.98),.35,.5,2),...brilliant(8,-r*4,.42,.9,2)],
+   ()=>[...brilliant(16,r,.78),L(starO(16,.82,-Math.PI/2-r*2,1.0),.6,.6),...starPoly(16,7,1.12,r*3,.35,.55,2),...brilliant(8,-r*4,.4,.95,2),...brilliant(4,r*6,.16,1,1)]][l]()}},
+ {id:2,name:'Polyhedra',hue:275,lede:'The star is a rotating solid. Upgrades swap in a more complex polyhedron, then nest a second one inside spinning the other way, ending with a hypercube heart.',
+  steps:['tetrahedron','octahedron','cube + octahedron','icosahedron','icosa + dodeca','geodesic shell','shell + hypercube'],
+  g:(l,t)=>{const[ax,ay]=r3(t);return[
+   ()=>wire(SOL.tetra,ax,ay,.9),
+   ()=>wire(SOL.octa,ax,ay,.92),
+   ()=>[...wire(SOL.cube,ax,ay,1.05),...wire(SOL.octa,ax,ay,.95,2,.8)],
+   ()=>[...wire(SOL.icosa,ax,ay,.98),...wire(SOL.tetra,-ax,-ay*1.6,.4,2,.8)],
+   ()=>[...wire(SOL.icosa,ax,ay,.98),...wire(SOL.dodeca,ax,ay,.84,2,.8)],
+   ()=>[...wire(SOL.geo,ax,ay,.98,1,.7),...wire(SOL.icosa,-ax,-ay*1.5,.5,2)],
+   ()=>[...wire(SOL.geo,ax,ay,.98,1,.6),...wire(SOL.dodeca,-ax,-ay*1.3,.62,2,.7),...tess(t,.38,1)]][l]()}},
+ {id:3,name:'Stellate',hue:40,lede:'The star is a star polygon. Each upgrade stellates it: more points, sharper angles and more interlocking layers turning against each other.',
+  steps:['pentagon','pentagram','heptagram pair','enneagram','dodecagram layers','16-point lattice','24-point crown + liquid'],
+  g:(l,t)=>{const r=t*.06;return[
+   ()=>[L(reg(5)),...spokes(reg(5))],
+   ()=>[L(reg(5,1,-Math.PI/2+r),.5,.7),...starPoly(5,2,1,r)],
+   ()=>[...starPoly(7,2,1,r),...starPoly(7,3,1,r,.7,.7),L(reg(7,.42,-Math.PI/2-r*2),.8,.7,2)],
+   ()=>[...starPoly(9,2,1,r),...starPoly(9,4,1,r,.7,.7),...starPoly(9,4,.5,-r*2,1,.8,2)],
+   ()=>[...starPoly(12,5,1,r),...starPoly(12,5,.74,-r*1.5,.7,.7),...starPoly(12,3,.48,r*2,.9,.8,2),...spokes(reg(12,1,-Math.PI/2+r),.15)],
+   ()=>[...starPoly(16,7,1,r),...starPoly(16,5,.8,-r*1.5,.6,.6),...starPoly(8,3,.5,r*2.5,1,.8,2),...starPoly(8,3,.25,-r*3,1,.8,1)],
+   ()=>[...starPoly(24,11,1,r,.8,.7),...starPoly(24,7,.86,-r*1.2,.5,.5),...starPoly(12,5,.62,r*2,.9,.8,2),...starPoly(8,3,.36,-r*3,1,.8),...starPoly(5,2,.16,r*5,1,.8,2)]][l]()}},
+ {id:4,name:'Solar',hue:22,lede:'The star is a living sun. Upgrades add ray layers, spinning cores and spiral arms that wind in both directions until it reads like a sunflower. Flares flicker.',
+  steps:['core + rays','spinning core','long rays','spiral arms','flares + vortex','double spiral','full corona + liquid'],
+  g:(l,t)=>{const r=t*.08;return[
+   ()=>[L(reg(8,.42,-Math.PI/8)),...rays(8,.48,.95,-Math.PI/2)],
+   ()=>[L(reg(8,.42,-Math.PI/8)),...pursuit(reg(4,.4,-Math.PI/4+r*3),.12,6,.9,2),...rays(8,.48,.95,-Math.PI/2+r)],
+   ()=>[L(reg(8,.42,-Math.PI/8+r)),L(reg(8,.34,-Math.PI/8-r*2),.7,.7),...pursuit(reg(4,.3,-Math.PI/4+r*3),.12,6,.9,2),...rays(16,.48,1,-Math.PI/2+r,.6,1,1)],
+   ()=>[L(reg(8,.36,-Math.PI/8+r)),...spiral(6,.55,r*2,1,.75,1,.1,.95),...rays(16,.5,1,-Math.PI/2+r,.4,1,1),...pursuit(reg(4,.26,-Math.PI/4+r*3),.14,5,.9,2)],
+   ()=>[L(reg(8,.34,-Math.PI/8+r)),...spiral(8,.6,r*2,1,.75,1,.1,.95),...rays(32,.52,1.04,-Math.PI/2+r,.45,1,1,t),...pursuit(reg(6,.3,-Math.PI/2-r*3),.1,10,.9,2)],
+   ()=>[L(reg(8,.32,-Math.PI/8+r)),...spiral(10,.6,r*2,1,.6,1,.08,.95),...spiral(10,.6,-r*2,-1,.45,2,.08,.95),...rays(32,.6,1.04,-Math.PI/2+r,.4,1,1,t),...pursuit(reg(6,.26,-Math.PI/2-r*3),.1,10,.9,2)],
+   ()=>[...spiral(13,.65,r*2,1,.6,1,.06,.92),...spiral(13,.65,-r*2,-1,.45,2,.06,.92),...rays(48,.7,1.1,-Math.PI/2+r,.35,1,1,t),...rays(12,.94,1.18,-Math.PI/2-r,.7,2),...pursuit(reg(8,.24,-Math.PI/8-r*3),.1,12,1,2)]][l]()}},
+ {id:5,name:'Weave',hue:330,lede:'The star is woven light, string art and spirographs. Each upgrade adds threads until the pattern is dense and shifting. At max level the weave slowly reshapes itself.',
+  steps:['12 threads','cardioid','spirograph','woven pair','dense loom','shifting weave','living loom + liquid'],
+  g:(l,t)=>{const r=t*.05;return[
+   ()=>[L(reg(12),.8),...times(12,5,0,.5)],
+   ()=>[L(reg(24),.5,.6),...times(36,2,r,.55)],
+   ()=>[...hypo(5,3,3,r),L(reg(10,.25,-Math.PI/2-r*3),.9,.7,2)],
+   ()=>[...hypo(7,3,3.2,r),...times(42,2,-r,.35,1,2)],
+   ()=>[...hypo(11,4,6,r,1,1000,.8),...times(60,3,-r,.3,.5,2)],
+   ()=>[...hypo(11,4,6,r,1,1000,.75),...times(72,2+(t*.12)%5,0,.3,1,2),L(reg(18,1,-Math.PI/2+r),.6,.6)],
+   ()=>[...hypo(13,5,7.5,r,1,1400,.7),...times(96,2+(t*.12)%7,0,.3,1,2),...hypo(7,3,3,-r*3,.34,500,.9,1),L(reg(24,1.04,-Math.PI/2+r),.6,.6)]][l]()}}];
+
+/* ---------- renderer ---------- */
+const hsl=(h,s,l,a=1)=>`hsla(${h},${s}%,${l}%,${a})`;
+function draw(c,S,hue,items){const R=S*.4,lw=DPR*(.6+S/DPR/190);c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,S,S);c.translate(S/2,S/2);c.lineJoin='round';c.lineCap='round';
+ const g=new Map();for(const it of items){if(it.d)continue;const k=it.c+'|'+Math.round(it.a*8)+'|'+it.w;if(!g.has(k))g.set(k,{c:it.c,a:Math.round(it.a*8)/8,w:it.w,P:new Path2D()});const P=g.get(k).P;it.p.forEach(([x,y],i)=>i?P.lineTo(x*R,y*R):P.moveTo(x*R,y*R));if(it.cl)P.closePath()}
+ for(const[m,al]of[[4,.09],[2,.22],[1,1]])for(const q of g.values()){c.globalAlpha=al*q.a;c.strokeStyle=q.c===2?hsl(hue+50,92,72):hsl(hue,92,66);c.lineWidth=lw*q.w*m;c.stroke(q.P)}
+ for(const d of items.filter(i=>i.d)){c.globalAlpha=.25*d.a;c.fillStyle=hsl(hue+50,92,72);c.beginPath();c.arc(d.d[0]*R,d.d[1]*R,d.r*lw*3,0,TAU);c.fill();c.globalAlpha=d.a;c.beginPath();c.arc(d.d[0]*R,d.d[1]*R,d.r*lw,0,TAU);c.fill()}
+ c.globalAlpha=1}
+/* liquid */
+const GLS=1024,glc=document.createElement('canvas');glc.width=glc.height=GLS;const gl=glc.getContext('webgl',{preserveDrawingBuffer:true});const U={};
+if(gl){const FS=`precision highp float;uniform vec2 R;uniform float T,seed;uniform vec3 c0,c1,c2;
+vec4 th(vec4 x){vec4 e=exp(2.*clamp(x,-9.,9.));return(e-1.)/(e+1.);}
+void main(){vec2 p=(gl_FragCoord.xy*2.-R)/R.y;float t=T*.45+seed;float an=seed*1.7+t*.05;p=mat2(cos(an),sin(an),-sin(an),cos(an))*p;
+ float lx=abs(.7-dot(p,p));vec2 v=p*(1.-lx)/.2+vec2(seed+t*.4);float ph=sin(t*.8)*.9;vec4 o=vec4(0.);
+ for(float i=1.;i<9.;i++){v+=cos(v.yx*i+vec2(0.,i)+ph)/i+.7;o+=(sin(vec4(v.x,v.y,v.y,v.x))+1.)*abs(v.x-v.y);}
+ o=th(2.*exp(lx-p.y*vec4(-1.,1.,2.,0.)*.6)/o);float f=clamp(dot(o.rgb,vec3(.3,.45,.25)),0.,1.);
+ gl_FragColor=vec4(f<.5?mix(c0,c1,f*2.):mix(c1,c2,(f-.5)*2.),1.);}`;
+ const sh=(ty,src)=>{const s=gl.createShader(ty);gl.shaderSource(s,src);gl.compileShader(s);return s};
+ const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);gl.useProgram(pr);
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+ for(const n of['R','T','seed','c0','c1','c2'])U[n]=gl.getUniformLocation(pr,n)}
+function hsl2rgb(h,s,l){h=((h%360)+360)%360/360;s/=100;l/=100;const f=n=>{const k=(n+h*12)%12,a=s*Math.min(l,1-l);return l-a*Math.max(-1,Math.min(k-3,9-k,1))};return[f(0),f(8),f(4)]}
+function liquid(c,S,h,seed,t){if(!gl)return;gl.viewport(0,0,S,S);gl.uniform2f(U.R,S,S);gl.uniform1f(U.T,t);gl.uniform1f(U.seed,seed);gl.uniform3fv(U.c0,hsl2rgb(h-30,95,52));gl.uniform3fv(U.c1,hsl2rgb(h+40,100,64));gl.uniform3fv(U.c2,[1,.97,.95]);gl.drawArrays(gl.TRIANGLES,0,3);
+ c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-atop';c.drawImage(glc,0,GLS-S,S,S,0,0,S,S);c.globalCompositeOperation='source-over'}
+
+/* ---------- page ---------- */
+const all=[];const io=new IntersectionObserver(es=>{for(const e of es)e.target._o.vis=e.isIntersecting},{rootMargin:'60px'});
+function cvs(v,l,hero){const cv=document.createElement('canvas');cv.setAttribute('role','img');cv.setAttribute('aria-label',`${v.name} star, level ${l}`);const o={cv,c:cv.getContext('2d'),v,l,hero,seed:Math.random()*40,vis:false};cv._o=o;all.push(o);io.observe(cv);return cv}
+const root=document.getElementById('root');
+for(const v of V){const s=document.createElement('section');s.id='s'+v.id;
+ s.innerHTML=`<div class="in"><div class="head"><div><div class="kick">STAR VARIANT ${v.id} / 5</div><h2>${v.name}</h2><p class="lede">${v.lede}</p><div class="arrow">UPGRADE TRACK ────────▸ each level changes the star itself</div></div><div class="hero" data-hero><span>MAX LEVEL · WITH RINGS + MOONS</span></div></div><div class="track" data-track></div></div>`;
+ root.appendChild(s);s.querySelector('[data-hero]').prepend(cvs(v,6,true));
+ const tr=s.querySelector('[data-track]');v.steps.forEach((st,l)=>{const d=document.createElement('div');d.className='st';d.appendChild(cvs(v,l));d.insertAdjacentHTML('beforeend',`<b>LV ${l}</b><span>${st}</span>`);tr.appendChild(d)})}
+function paint(o,t){const S=Math.round(o.cv.clientWidth*DPR);if(!S)return;if(o.cv.width!==S)o.cv.width=o.cv.height=S;const tm=t+o.seed;
+ let items=o.v.g(o.l,tm);if(o.hero)items=[...items.map(i=>i.d?{...i,d:[i.d[0]*.72,i.d[1]*.72]}:{...i,p:i.p.map(([x,y])=>[x*.72,y*.72])}),...orbitRing(tm,1.08,1.25,2,.3,2),...orbitRing(tm*1.3,1.2,1.2,2,-1,1)];
+ draw(o.c,S,o.v.hue,items);if(o.l===6)liquid(o.c,S,o.v.hue,o.seed,tm)}
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function frame(now){const t=still?5:now/1000;for(const o of all)if(o.vis)paint(o,t);if(!still)requestAnimationFrame(frame)}
+document.fonts.ready.then(()=>requestAnimationFrame(frame));requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

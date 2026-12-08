@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orebit · 3D star styles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<!-- Liquid texture adapted from collidingScopes/liquid-logo (MIT, (c) 2025 Alan Ang) -->
+<style>
+*{box-sizing:border-box;min-width:0}
+:root{--acc:#c6ff3d;--fg:#ededed;--mut:#6c6c6c}
+body{margin:0;background:#000;color:var(--fg);font:14px/1.45 'JetBrains Mono',monospace}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+nav{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:10;display:flex;gap:2px;padding:4px;background:#000;border:1px solid #262626;max-width:calc(100vw - 20px);overflow-x:auto}
+nav a{color:#888;text-decoration:none;padding:7px 10px;font-size:12px;letter-spacing:.08em;white-space:nowrap}
+nav a:hover{color:var(--acc)}
+section{padding:90px max(4vw,16px) 64px;border-bottom:1px solid #141414}
+.in{max-width:1240px;margin:0 auto}
+.kick{font-size:11px;letter-spacing:.2em;color:#555}
+h1,h2{font-weight:600;letter-spacing:-.03em;margin:8px 0 10px;text-transform:uppercase}
+h1{font-size:30px}h2{font-size:32px}
+.lede{color:var(--mut);max-width:62ch;margin:0}
+/* chooser */
+.choose{margin-top:26px;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.card{position:relative;border:1px solid #1f1f1f;padding:12px 12px 14px;text-align:left;display:flex;flex-direction:column}
+.card canvas{width:100%;aspect-ratio:1;display:block}
+.card h3{margin:4px 0 2px;font-size:14px;letter-spacing:.06em}
+.card p{margin:0 0 10px;font-size:11.5px;color:var(--mut);line-height:1.35;flex:1}
+.card .go{font-size:12.5px;font-weight:600;color:var(--acc)}
+.card .go::before{content:'[ '}.card .go::after{content:' ]'}
+.card.on{border-color:var(--acc)}
+.card.on::before,.card.on::after{content:'';position:absolute;width:12px;height:12px;border:2px solid var(--acc)}
+.card.on::before{top:-2px;left:-2px;border-right:0;border-bottom:0}
+.card.on::after{bottom:-2px;right:-2px;border-left:0;border-top:0}
+.card.on .go{color:#000;background:var(--acc);padding:2px 6px}
+.card.on .go::before,.card.on .go::after{content:''}
+.card.off canvas{opacity:.35}
+.note{margin-top:14px;font-size:12px;color:#555}
+/* style sections */
+.head{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:28px;align-items:center}
+@media(max-width:800px){.head{grid-template-columns:1fr}}
+.flav{margin-top:12px;font-size:12.5px;color:#999;border-left:2px solid var(--acc);padding-left:10px}
+.flav b{color:var(--acc);font-weight:600}
+.hero{position:relative;width:100%;max-width:280px;aspect-ratio:1;border:1px solid #1a1a1a}
+.hero canvas{width:100%;height:100%;display:block}
+.hero span{position:absolute;left:10px;bottom:8px;font-size:10.5px;letter-spacing:.14em;color:#666}
+.track{margin-top:30px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid #1a1a1a;border-left:1px solid #1a1a1a}
+@media(max-width:900px){.track{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.st{border-right:1px solid #1a1a1a;border-bottom:1px solid #1a1a1a;padding:8px 6px 12px;text-align:center}
+.st canvas{width:100%;aspect-ratio:1;display:block}
+.st b{display:block;font-size:11px;letter-spacing:.14em;color:var(--acc);margin-top:2px}
+.st span{display:block;font-size:11px;color:#888;line-height:1.3;margin-top:2px}
+</style>
+</head>
+<body>
+<nav><a href="#pick">CHOOSE</a><a href="#s0">POLYHEDRA</a><a href="#s1">STELLATE</a><a href="#s2">SOLAR</a><a href="#s3">NEBULA</a><a href="#s4">GYROSCOPE</a></nav>
+<section id="pick"><div class="in">
+ <div class="kick">FOUND A STAR · STEP 2 OF 2</div><h1>Choose its style</h1>
+ <p class="lede">Every star picks one style when it's founded, and you can't change it later. Each style looks different as it grows and leans toward a different kind of bonus, so a sky full of Solar stars plays differently from one full of Stellate stars.</p>
+ <div class="choose" id="choose"></div>
+ <div class="note">Click a card to try the selection. The bonuses shown are placeholder ideas.</div>
+</div></section>
+<div id="root"></div>
+<script>
+{
+const TAU=Math.PI*2,PHI=(1+Math.sqrt(5))/2,DPR=Math.min(2,window.devicePixelRatio||1);
+const L=(p,a=1,w=1,c=1,cl=0)=>({p,a,w,c,cl});
+const D=(d,r=1,a=1,c=1)=>({d,r,a,c});
+/* ---------- 3D core ---------- */
+const unit=v=>{const l=Math.hypot(...v);return v.map(x=>x/l)};
+const sc=(v,s)=>v.map(x=>x*s);
+function signs(v){let out=[[]];for(const x of v)out=out.flatMap(o=>x?[[...o,x],[...o,-x]]:[[...o,0]]);return out}
+const cyc=([a,b,c])=>[[a,b,c],[b,c,a],[c,a,b]];
+function edgesMin(V,tol){let m=1e9;const d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);for(let i=0;i<V.length;i++)for(let j=i+1;j<V.length;j++)m=Math.min(m,d(V[i],V[j]));
+ const E=[];for(let i=0;i<V.length;i++)for(let j=i+1;j<V.length;j++)if(d(V[i],V[j])<=m*tol)E.push([i,j]);return E}
+const solid=(V,tol=1.05)=>{V=V.map(unit);return{V,E:edgesMin(V,tol)}};
+const SOL={tetra:solid([[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]]),tetra2:solid([[-1,-1,-1],[-1,1,1],[1,-1,1],[1,1,-1]]),cube:solid(signs([1,1,1])),
+ octa:solid([[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]),icosa:solid(signs([0,1,PHI]).flatMap(cyc)),dodeca:solid([...signs([1,1,1]),...signs([0,1/PHI,PHI]).flatMap(cyc)])};
+{const V=[...SOL.icosa.V,...SOL.icosa.E.map(([i,j])=>unit(SOL.icosa.V[i].map((x,k)=>x+SOL.icosa.V[j][k])))];SOL.geo={V,E:edgesMin(V,1.22)}}
+for(const s of Object.values(SOL)){s.N=s.V.map(()=>[]);for(const[i,j]of s.E){s.N[i].push(j);s.N[j].push(i)}}
+function P3(v,ax,ay,az=0){let[x,y,z]=v,c=Math.cos(ay),s=Math.sin(ay);[x,z]=[x*c+z*s,-x*s+z*c];c=Math.cos(ax);s=Math.sin(ax);[y,z]=[y*c-z*s,y*s+z*c];c=Math.cos(az);s=Math.sin(az);[x,y]=[x*c-y*s,x*s+y*c];const k=.9/(1-z*.2);return[x*k,y*k,z]}
+const dep=z=>.18+.82*Math.max(0,Math.min(1,(z+1)/2));
+/* a "view" is [ax,ay,az]; segs projects 3D line pairs, curve projects a 3D polyline */
+function segs(pairs,vw,c=1,w=1,s=1,a=1){return pairs.map(([p,q])=>{const A=P3(sc(p,s),...vw),B=P3(sc(q,s),...vw);return L([[A[0],A[1]],[B[0],B[1]]],a*dep((A[2]+B[2])/2),w,c)})}
+function curve(pts,vw,c=1,w=1,s=1,a=1,chunk=5,closed=0){const P=pts.map(v=>P3(sc(v,s),...vw));if(closed)P.push(P[0]);const out=[];for(let i=0;i<P.length-1;i+=chunk-1){const q=P.slice(i,i+chunk);let z=0;q.forEach(v=>z+=v[2]);out.push(L(q.map(v=>[v[0],v[1]]),a*dep(z/q.length),w,c))}return out}
+const pairsOf=sol=>sol.E.map(([i,j])=>[sol.V[i],sol.V[j]]);
+const ring=(n,r,y,rot=0,alt=0)=>Array.from({length:n},(_,j)=>{const a=rot+j/n*TAU,rr=alt&&j%2?alt:r;return[Math.cos(a)*rr,y,Math.sin(a)*rr]});
+const loop=P=>P.map((p,i)=>[p,P[(i+1)%P.length]]);
+const view=t=>[.45+.16*Math.sin(t*.37),t*.42,0];
+const counter=(t,k=1.5)=>[.45+.16*Math.sin(t*.37),-t*.42*k,0];
+
+/* polyhedra extras */
+const TV=[...Array(16)].map((_,i)=>[i&1?1:-1,i&2?1:-1,i&4?1:-1,i&8?1:-1]),TE=[];for(let i=0;i<16;i++)for(let j=i+1;j<16;j++){const x=i^j;if(!(x&(x-1)))TE.push([i,j])}
+function tess(t,s,c){const a=t*.45,b=t*.27,P=TV.map(([x,y,z,w])=>{let c1=Math.cos(a),s1=Math.sin(a);[x,w]=[x*c1-w*s1,x*s1+w*c1];c1=Math.cos(b);s1=Math.sin(b);[y,z]=[y*c1-z*s1,y*s1+z*c1];const k=1/(2.4-w*.6);return[x*k,y*k,z*k]});
+ return segs(TE.map(([i,j])=>[P[i],P[j]]),[.5,t*.15,0],c,.9,s*1.4)}
+/* crystal: brilliant-cut gem in 3D */
+function gem(n,rot=0){const T=ring(n,.52,-.42,rot+Math.PI/n),G=ring(n,1,-.1,rot),G2=ring(n,1,.0,rot),cu=[0,.95,0],pr=[];
+ for(let j=0;j<n;j++){const k=(j+1)%n;pr.push([T[j],T[k]],[G[j],G[k]],[G2[j],G2[k]],[G[j],G2[j]],[T[j],G[j]],[T[j],G[k]],[G2[j],cu])}return pr}
+function bipyr(n){const G=ring(n,1,0),pr=loop(G);for(const g of G)pr.push([g,[0,-1,0]],[g,[0,1,0]]);return pr}
+const crown=(n,y,r0,r1,rot=0)=>loop(ring(2*n,r0,y,rot,r1));
+/* stellate: spikes rising from each vertex of a solid */
+function stellate(sol,apex,base){const pr=pairsOf(sol).map(([p,q])=>[sc(p,base),sc(q,base)]);sol.V.forEach((v,i)=>{for(const j of sol.N[i])pr.push([sc(v,apex),sc(sol.V[j],base)])});return pr}
+/* solar */
+const fib=n=>Array.from({length:n},(_,i)=>{const y=1-2*(i+.5)/n,r=Math.sqrt(1-y*y),a=i*Math.PI*(3-Math.sqrt(5));return[Math.cos(a)*r,y,Math.sin(a)*r]});
+const raysFrom=(dirs,r0,r1,t=0,alt=0)=>dirs.map((d,i)=>{const e=alt&&i%2?r0+(r1-r0)*.55:r1+(t?.07*Math.sin(t*2.3+i*1.7):0);return[sc(d,r0),sc(d,e)]});
+function sspiral(arms,turns,rot,r=1,dir=1){return Array.from({length:arms},(_,k)=>Array.from({length:90},(_,i)=>{const th=.12+i/89*(Math.PI-.24),ph=dir*th*turns*2+k/arms*TAU+rot;return[Math.sin(th)*Math.cos(ph)*r,Math.cos(th)*r,Math.sin(th)*Math.sin(ph)*r]}))}
+/* weave */
+function knotPts(p,q,tube=0,N=360){return Array.from({length:N},(_,i)=>{const f=i/N*TAU,r=Math.cos(q*f)+2.2+tube;return[r*Math.cos(p*f)/3.4,r*Math.sin(p*f)/3.4,-Math.sin(q*f)/3.4*1.6]})}
+const kview=t=>[.32+.18*Math.sin(t*.35),.25*Math.sin(t*.23),t*.2];
+const ribbon=(p,q,t,s=1,c=1)=>[...curve(knotPts(p,q,.16),kview(t),c,1,s,1,5,1),...curve(knotPts(p,q,-.16),kview(t),c,.7,s,1,5,1)];
+const lissa=(a,b,c,N=500)=>Array.from({length:N},(_,i)=>{const f=i/N*TAU;return[Math.sin(a*f+.5),Math.sin(b*f),Math.sin(c*f+1.1)]});
+const kgraph=sol=>{const pr=[];for(let i=0;i<sol.V.length;i++)for(let j=i+1;j<sol.V.length;j++)pr.push([sol.V[i],sol.V[j]]);return pr};
+
+/* ---------- the five 3D styles: level 0..6 ---------- */
+const STYLES=[
+ {name:'Polyhedra',hue:275,flav:'<b>Stable</b> · steady bonuses to all income',lede:'A rotating solid. Upgrades swap in a more complex polyhedron, then nest a second one inside spinning the other way, ending with a hypercube heart.',
+  steps:['tetrahedron','octahedron','cube + octa','icosahedron','icosa + dodeca','geodesic shell','shell + hypercube'],
+  g:(l,t)=>{const v=view(t),cv=counter(t);return[
+   ()=>segs(pairsOf(SOL.tetra),v,1,1,.92),
+   ()=>segs(pairsOf(SOL.octa),v,1,1,.95),
+   ()=>[...segs(pairsOf(SOL.cube),v,1,1,1.08),...segs(pairsOf(SOL.octa),v,2,.8,.98)],
+   ()=>[...segs(pairsOf(SOL.icosa),v,1,1,1),...segs(pairsOf(SOL.tetra),cv,2,.8,.4)],
+   ()=>[...segs(pairsOf(SOL.icosa),v,1,1,1),...segs(pairsOf(SOL.dodeca),v,2,.8,.86)],
+   ()=>[...segs(pairsOf(SOL.geo),v,1,.7,1),...segs(pairsOf(SOL.icosa),cv,2,.9,.5)],
+   ()=>[...segs(pairsOf(SOL.geo),v,1,.6,1),...segs(pairsOf(SOL.dodeca),cv,2,.7,.64),...tess(t,.4,1)]][l]()}},
+ {name:'Crystal',hidden:1,hue:190,flav:'<b>Refined</b> · bigger merge bonuses and rarer drops',lede:'A brilliant-cut gem turning in space: a flat table on top, a pointed pavilion underneath. Each upgrade recuts it with more facets, then adds a crown of points around the girdle and a second gem spinning inside.',
+  steps:['rough crystal','first cut','8 facets','girdle crown','12 facets + inner gem','16 facets + double crown','halo + liquid'],
+  g:(l,t)=>{const v=view(t),cv=counter(t,2);return[
+   ()=>segs(bipyr(6),v,1,1,.9),
+   ()=>segs(gem(6),v,1,1,.95),
+   ()=>segs(gem(8),v,1,1,.95),
+   ()=>[...segs(gem(8),v,1,1,.88),...segs(crown(8,-.1,1,1.3),v,1,.6,.88,.7)],
+   ()=>[...segs(gem(12),v,1,1,.86),...segs(crown(12,-.1,1,1.28),v,1,.6,.86,.7),...segs(gem(6),cv,2,.8,.36)],
+   ()=>[...segs(gem(16),v,1,.9,.84),...segs(crown(16,-.1,1,1.28),v,1,.55,.84,.7),...segs(crown(16,.35,.55,.85,.2),v,2,.5,.84,.6),...segs(gem(8),cv,2,.8,.38)],
+   ()=>[...segs(gem(16),v,1,.9,.8),...segs(crown(16,-.1,1,1.3),v,1,.55,.8,.7),...segs(crown(16,.35,.55,.85,.2),v,2,.5,.8,.6),...segs(gem(8),cv,2,.8,.36),...segs(crown(24,0,1.32,1.5),[1.2+.1*Math.sin(t*.4),t*-.2,.4],2,.5,.8,.5)]][l]()}},
+ {name:'Stellate',hue:40,flav:'<b>Aggressive</b> · longer, stronger combos',lede:'A spiky stellated solid. Each upgrade grows sharper spikes out of a more complex polyhedron, then adds a second spiked solid turning against the first.',
+  steps:['octahedron','star tetrahedra','spiked cube','small stellated','spiked dodeca + inner','double stellation','great stellation + liquid'],
+  g:(l,t)=>{const v=view(t),cv=counter(t,1.4);return[
+   ()=>segs(pairsOf(SOL.octa),v,1,1,.9),
+   ()=>[...segs(pairsOf(SOL.tetra),v,1,1,1.05),...segs(pairsOf(SOL.tetra2),v,2,1,1.05)],
+   ()=>segs(stellate(SOL.cube,1.05,.55),v,1,1),
+   ()=>segs(stellate(SOL.icosa,1.05,.5),v,1,1),
+   ()=>[...segs(stellate(SOL.dodeca,1.05,.6),v,1,.9),...segs([...pairsOf(SOL.tetra),...pairsOf(SOL.tetra2)],cv,2,.8,.35)],
+   ()=>[...segs(stellate(SOL.icosa,1.05,.48),v,1,.9),...segs(stellate(SOL.dodeca,.72,.4),cv,2,.75)],
+   ()=>[...segs(stellate(SOL.icosa,1.08,.42),v,1,.85),...segs(stellate(SOL.dodeca,.78,.36),cv,2,.7),...segs([...pairsOf(SOL.tetra),...pairsOf(SOL.tetra2)],view(t*2),1,.8,.25)]][l]()}},
+ {name:'Solar',hue:22,flav:'<b>Radiant</b> · more geodes and longer events',lede:'A small sun: a solid core throwing rays in every direction. Upgrades add more rays, a spinning inner core, then spiral arms that wrap the sphere and wind both ways. The rays flicker.',
+  steps:['core + 6 rays','spinning core','20 rays','spiral arms','flares + 42 rays','counter-spirals','full corona + liquid'],
+  g:(l,t)=>{const v=view(t*.6),cv=counter(t,2.2),dO=SOL.octa.V,dD=SOL.dodeca.V,dG=SOL.geo.V;return[
+   ()=>[...segs(pairsOf(SOL.octa),v,1,1,.4),...segs(raysFrom(dO,.45,1),v,1,.7)],
+   ()=>[...segs(pairsOf(SOL.octa),v,1,1,.42),...segs(pairsOf(SOL.cube),cv,2,.8,.28),...segs(raysFrom(dO,.47,1),v,1,.7)],
+   ()=>[...segs(pairsOf(SOL.icosa),v,1,1,.42),...segs(pairsOf(SOL.cube),cv,2,.8,.26),...segs(raysFrom(dD,.46,1.02,0,1),v,1,.6)],
+   ()=>[...segs(pairsOf(SOL.icosa),v,1,1,.38),...segs(pairsOf(SOL.cube),cv,2,.8,.24),...segs(raysFrom(dD,.44,1.02,0,1),v,1,.5,1,.7),...sspiral(4,1,t*.3,.72).flatMap(p=>curve(p,v,1,.7))],
+   ()=>[...segs(pairsOf(SOL.icosa),v,1,1,.36),...segs(pairsOf(SOL.octa),cv,2,.8,.24),...segs(raysFrom(dG,.42,1.04,t,1),v,1,.45,1,.7),...sspiral(6,1,t*.3,.72).flatMap(p=>curve(p,v,1,.7))],
+   ()=>[...segs(pairsOf(SOL.icosa),v,1,1,.34),...segs(pairsOf(SOL.octa),cv,2,.8,.22),...segs(raysFrom(dG,.42,1.04,t,1),v,1,.4,1,.6),...sspiral(6,1,t*.3,.72).flatMap(p=>curve(p,v,1,.7)),...sspiral(6,1,-t*.3,.72,-1).flatMap(p=>curve(p,v,2,.55,1,.7))],
+   ()=>[...segs(pairsOf(SOL.geo),v,1,.8,.34),...segs(pairsOf(SOL.octa),cv,2,.8,.2),...segs(raysFrom(fib(90),.42,1.08,t,1),v,1,.35,1,.55),...sspiral(8,1.2,t*.3,.74).flatMap(p=>curve(p,v,1,.6)),...sspiral(8,1.2,-t*.3,.74,-1).flatMap(p=>curve(p,v,2,.5,1,.65))]][l]()}},
+ {name:'Weave',hue:330,flav:'<b>Woven</b> · links and constellations count double',lede:'Threads of light knotted through space. Each upgrade ties a more complex knot, turns it into a ribbon, then laces a web through every point of an icosahedron.',
+  steps:['trefoil knot','cinquefoil','(3,4) knot','ribbon knot','ribbon + inner knot','ribbon + web','living loom + liquid'],
+  g:(l,t)=>{const kv=kview(t),v=view(t);return[
+   ()=>curve(knotPts(2,3),kv,1,1,1.02,1,5,1),
+   ()=>curve(knotPts(2,5),kv,1,1,1.02,1,5,1),
+   ()=>curve(knotPts(3,4,0,480),kv,1,1,1.02,1,5,1),
+   ()=>ribbon(3,5,t,1.02),
+   ()=>[...ribbon(3,7,t,1.04),...curve(knotPts(2,3),kview(-t*1.6),2,.8,.42,1,5,1)],
+   ()=>[...ribbon(3,8,t,1.04),...segs(kgraph(SOL.icosa),counter(t),2,.45,.42,.55)],
+   ()=>[...ribbon(5,8,t,1.04),...segs(kgraph(SOL.icosa),counter(t),2,.4,.5,.5),...curve(lissa(3,4,5,400),v,1,.5,.42,.8,5,1)]][l]()}}];
+
+/* ---------- replacement candidates for Crystal ---------- */
+const hash=i=>{const x=Math.sin(i*12.9898)*43758.5453;return x-Math.floor(x)};
+function rot3(v,ax,ay,az=0){let[x,y,z]=v,c=Math.cos(ay),s=Math.sin(ay);[x,z]=[x*c+z*s,-x*s+z*c];c=Math.cos(ax);s=Math.sin(ax);[y,z]=[y*c-z*s,y*s+z*c];c=Math.cos(az);s=Math.sin(az);[x,y]=[x*c-y*s,x*s+y*c];return[x,y,z]}
+function dots3(pts,vw,r=1,s=1,c=1){return pts.map(p=>{const q=P3(sc(p,s),...vw);return D([q[0],q[1]],r*(.6+.4*dep(q[2])),dep(q[2]),c)})}
+/* lattice: an n×n×n grid of struts, optional face bracing */
+function lattice(n,brace=0){const P=(i,j,k)=>[i/(n-1)*2-1,j/(n-1)*2-1,k/(n-1)*2-1],pr=[];
+ for(let i=0;i<n;i++)for(let j=0;j<n;j++)for(let k=0;k<n;k++){if(i<n-1)pr.push([P(i,j,k),P(i+1,j,k)]);if(j<n-1)pr.push([P(i,j,k),P(i,j+1,k)]);if(k<n-1)pr.push([P(i,j,k),P(i,j,k+1)])}
+ const br=[];if(brace)for(let a=0;a<n-1;a++)for(let b=0;b<n-1;b++)for(const e of[0,n-1]){br.push([P(e,a,b),P(e,a+1,b+1)],[P(a,e,b),P(a+1,e,b+1)],[P(a,b,e),P(a+1,b+1,e)])}
+ return{pr,br}}
+const bodyDiag=[[[-1,-1,-1],[1,1,1]],[[1,-1,-1],[-1,1,1]],[[-1,1,-1],[1,-1,1]],[[-1,-1,1],[1,1,-1]]];
+/* gyroscope: rings on different axes, drawn as arcs with gaps so the spin is visible */
+function gyroRings(count,t,ticks=0,doubled=0){const out=[];for(let i=0;i<count;i++){const r=1-i*.065,tx=i*.72+.3,tz=i*1.31,spin=t*(.5+.13*i)*(i%2?-1:1),arcs=3+(i%3);
+  for(const rr of doubled?[r,r-.035]:[r]){for(let a=0;a<arcs;a++){const pts=[];for(let k=0;k<=16;k++){const th=spin+a/arcs*TAU+k/16*(TAU/arcs*.78);pts.push(rot3([Math.cos(th)*rr,0,Math.sin(th)*rr],tx,0,tz))}out.push({pts,i})}}
+  if(ticks)for(let k=0;k<24;k++){const th=spin*.5+k/24*TAU,p1=rot3([Math.cos(th)*r,0,Math.sin(th)*r],tx,0,tz),p2=rot3([Math.cos(th)*(r-.06),0,Math.sin(th)*(r-.06)],tx,0,tz);out.push({pts:[p1,p2],i,tick:1})}}
+ return out}
+const gyro=(count,t,vw,ticks,doubled)=>gyroRings(count,t,ticks,doubled).flatMap(g=>curve(g.pts,vw,g.i%2?2:1,g.tick?.45:.85,1,g.tick?.6:1,5));
+/* nebula: a drifting cloud that gathers into a spiral galaxy */
+function cloud(n,spread,t){return fib(n).map((p,i)=>{const r=1-spread*hash(i+1),w=.06*Math.sin(t*.6+i);return sc(p,r+w)})}
+function nearThreads(pts,k=1){const pr=[];pts.forEach((p,i)=>{const d=pts.map((q,j)=>[Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2]),j]).filter(x=>x[1]!==i).sort((a,b)=>a[0]-b[0]);for(let m=0;m<k;m++)pr.push([p,pts[d[m][1]]])});return pr}
+function galaxy(arms,N,t,wind=3.2){const A=[];for(let a=0;a<arms;a++){const pts=[];for(let i=0;i<N;i++){const f=i/(N-1),r=.12+.9*f,th=a/arms*TAU+f*wind+t*.12+(hash(i*7+a)-.5)*.25;pts.push([Math.cos(th)*r,(hash(i*3+a*11)-.5)*.12*(1-f*.5),Math.sin(th)*r])}A.push(pts)}return A}
+const gview=t=>[.95+.12*Math.sin(t*.3),t*.08,.25];
+STYLES.push(
+ {name:'Lattice',cand:1,hue:160,flav:'<b>Refined</b> · bigger merge bonuses and rarer drops',lede:'A crystal grid. Each upgrade adds a layer of struts, then cross-bracing on its faces and a second solid spinning in its core, like a growing mineral lattice.',
+  steps:['unit cell','body diagonals','3×3 grid','grid + core','braced grid','4×4 grid + core','braced 4×4 + liquid'],
+  g:(l,t)=>{const v=view(t*.7),cv=counter(t,1.8),S=.62;return[
+   ()=>segs(lattice(2).pr,v,1,1,S),
+   ()=>[...segs(lattice(2).pr,v,1,1,S),...segs(bodyDiag,v,2,.7,S,.8)],
+   ()=>segs(lattice(3).pr,v,1,.8,S),
+   ()=>[...segs(lattice(3).pr,v,1,.75,S),...segs(pairsOf(SOL.octa),cv,2,.9,.42)],
+   ()=>{const L3=lattice(3,1);return[...segs(L3.pr,v,1,.75,S),...segs(L3.br,v,1,.45,S,.6),...segs(pairsOf(SOL.octa),cv,2,.9,.42)]},
+   ()=>[...segs(lattice(4).pr,v,1,.6,S,.85),...segs(bodyDiag,v,1,.5,S,.5),...segs(pairsOf(SOL.cube),cv,2,.9,.3)],
+   ()=>{const L4=lattice(4,1);return[...segs(L4.pr,v,1,.55,S,.85),...segs(L4.br,v,1,.35,S,.5),...segs([...pairsOf(SOL.tetra),...pairsOf(SOL.tetra2)],cv,2,.9,.4)]}][l]()}},
+ {name:'Gyroscope',cand:1,hue:205,flav:'<b>Refined</b> · bigger merge bonuses and rarer drops',lede:'Nested rings spinning on different axes around a small core, like a gimbal. Upgrades add rings, tick marks and paired rings until it hums like a machine.',
+  steps:['one ring','two rings','gimbal','ticked rings','five rings','double rings','nine rings + liquid'],
+  g:(l,t)=>{const v=view(t*.35),cv=counter(t,2.4);return[
+   ()=>[...gyro(1,t,v),...segs(pairsOf(SOL.octa),cv,2,.9,.3)],
+   ()=>[...gyro(2,t,v),...segs(pairsOf(SOL.octa),cv,2,.9,.3)],
+   ()=>[...gyro(3,t,v),...segs(pairsOf(SOL.octa),cv,2,.9,.3)],
+   ()=>[...gyro(3,t,v,1),...segs(pairsOf(SOL.icosa),cv,2,.9,.3)],
+   ()=>[...gyro(5,t,v,1),...segs(pairsOf(SOL.icosa),cv,2,.9,.28),...segs(pairsOf(SOL.cube),view(t*1.5),1,.8,.16)],
+   ()=>[...gyro(7,t,v,1,1),...segs(pairsOf(SOL.geo),cv,2,.6,.26)],
+   ()=>[...gyro(9,t,v,1,1),...segs(pairsOf(SOL.dodeca),cv,2,.7,.26),...segs(pairsOf(SOL.tetra),view(t*1.5),1,.8,.15)]][l]()}},
+ {name:'Nebula',cand:1,hue:300,flav:'<b>Refined</b> · bigger merge bonuses and rarer drops',lede:'A drifting cloud of points and threads. Each upgrade pulls it tighter until it collapses into a spinning spiral galaxy with a bright core.',
+  steps:['loose cloud','threaded cloud','dense cloud','first arms','galaxy + core','three arms + halo','four-arm galaxy + liquid'],
+  g:(l,t)=>{const v=view(t*.3),gv=gview(t),cv=counter(t,2);
+   const arms=(n,N,a=.75)=>galaxy(n,N,t).flatMap(p=>[...curve(p,gv,1,.7,1,a,6),...dots3(p.filter((_,i)=>i%2===0),gv,1.1,1,2)]);
+   return[
+   ()=>dots3(cloud(34,.5,t),v,1.4),
+   ()=>{const c=cloud(50,.45,t);return[...segs(nearThreads(c,1),v,1,.5,1,.6),...dots3(c,v,1.3)]},
+   ()=>{const c=cloud(80,.35,t);return[...segs(nearThreads(c,2),v,1,.45,1,.5),...dots3(c,v,1.1)]},
+   ()=>[...arms(2,26),...dots3(cloud(30,.2,t),v,.9,1)],
+   ()=>[...arms(2,30),...segs(pairsOf(SOL.icosa),cv,2,.9,.2),...dots3(cloud(24,.15,t),v,.8,1)],
+   ()=>{const c=cloud(40,.1,t);return[...arms(3,30),...segs(pairsOf(SOL.icosa),cv,2,.9,.2),...segs(nearThreads(c,1),v,1,.3,1,.35),...dots3(c,v,.8)]},
+   ()=>{const c=cloud(50,.08,t);return[...arms(4,34),...segs(pairsOf(SOL.geo),cv,2,.7,.2),...segs(nearThreads(c,1),v,1,.3,1,.35),...dots3(c,v,.8)]}][l]()}});
+
+/* ---------- renderer ---------- */
+const hsl=(h,s,l,a=1)=>`hsla(${h},${s}%,${l}%,${a})`;
+function draw(c,S,hue,items){const R=S*.4,lw=DPR*(.6+S/DPR/190);c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,S,S);c.translate(S/2,S/2);c.lineJoin='round';c.lineCap='round';
+ const g=new Map();for(const it of items){if(it.d)continue;const k=it.c+'|'+Math.round(it.a*8)+'|'+it.w;if(!g.has(k))g.set(k,{c:it.c,a:Math.round(it.a*8)/8,w:it.w,P:new Path2D()});const P=g.get(k).P;it.p.forEach(([x,y],i)=>i?P.lineTo(x*R,y*R):P.moveTo(x*R,y*R));if(it.cl)P.closePath()}
+ for(const[m,al]of[[4,.09],[2,.22],[1,1]])for(const q of g.values()){c.globalAlpha=al*q.a;c.strokeStyle=q.c===2?hsl(hue+50,92,72):hsl(hue,92,66);c.lineWidth=lw*q.w*m;c.stroke(q.P)}
+ for(const d of items.filter(i=>i.d)){c.fillStyle=hsl(hue+50,92,76);c.globalAlpha=.25*d.a;c.beginPath();c.arc(d.d[0]*R,d.d[1]*R,d.r*lw*3,0,TAU);c.fill();c.globalAlpha=d.a;c.beginPath();c.arc(d.d[0]*R,d.d[1]*R,d.r*lw,0,TAU);c.fill()}
+ c.globalAlpha=1}
+function orbits(t){const out=[];for(const[r,tilt,spin,sp]of[[1.1,1.25,.3,1],[1.24,1.2,-1,1.3]]){const vw=[Math.PI/2-tilt,0,spin];const P=ring(72,r,0);out.push(...curve(P,vw,2,.55,1,.8,4,1));const a=t*.8*sp,q=P3([Math.cos(a)*r,0,Math.sin(a)*r],...vw);out.push(D([q[0],q[1]],1.6,dep(q[2])))}return out}
+/* liquid */
+const GLS=1024,glc=document.createElement('canvas');glc.width=glc.height=GLS;const gl=glc.getContext('webgl',{preserveDrawingBuffer:true});const U={};
+if(gl){const FS=`precision highp float;uniform vec2 R;uniform float T,seed;uniform vec3 c0,c1,c2;
+vec4 th(vec4 x){vec4 e=exp(2.*clamp(x,-9.,9.));return(e-1.)/(e+1.);}
+void main(){vec2 p=(gl_FragCoord.xy*2.-R)/R.y;float t=T*.45+seed;float an=seed*1.7+t*.05;p=mat2(cos(an),sin(an),-sin(an),cos(an))*p;
+ float lx=abs(.7-dot(p,p));vec2 v=p*(1.-lx)/.2+vec2(seed+t*.4);float ph=sin(t*.8)*.9;vec4 o=vec4(0.);
+ for(float i=1.;i<9.;i++){v+=cos(v.yx*i+vec2(0.,i)+ph)/i+.7;o+=(sin(vec4(v.x,v.y,v.y,v.x))+1.)*abs(v.x-v.y);}
+ o=th(2.*exp(lx-p.y*vec4(-1.,1.,2.,0.)*.6)/o);float f=clamp(dot(o.rgb,vec3(.3,.45,.25)),0.,1.);
+ gl_FragColor=vec4(f<.5?mix(c0,c1,f*2.):mix(c1,c2,(f-.5)*2.),1.);}`;
+ const sh=(ty,src)=>{const s=gl.createShader(ty);gl.shaderSource(s,src);gl.compileShader(s);return s};
+ const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);gl.useProgram(pr);
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+ for(const n of['R','T','seed','c0','c1','c2'])U[n]=gl.getUniformLocation(pr,n)}
+function hsl2rgb(h,s,l){h=((h%360)+360)%360/360;s/=100;l/=100;const f=n=>{const k=(n+h*12)%12,a=s*Math.min(l,1-l);return l-a*Math.max(-1,Math.min(k-3,9-k,1))};return[f(0),f(8),f(4)]}
+function liquid(c,S,h,seed,t){if(!gl)return;gl.viewport(0,0,S,S);gl.uniform2f(U.R,S,S);gl.uniform1f(U.T,t);gl.uniform1f(U.seed,seed);gl.uniform3fv(U.c0,hsl2rgb(h-30,95,52));gl.uniform3fv(U.c1,hsl2rgb(h+40,100,64));gl.uniform3fv(U.c2,[1,.97,.95]);gl.drawArrays(gl.TRIANGLES,0,3);
+ c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-atop';c.drawImage(glc,0,GLS-S,S,S,0,0,S,S);c.globalCompositeOperation='source-over'}
+
+/* ---------- page ---------- */
+const all=[];const io=new IntersectionObserver(es=>{for(const e of es)e.target._o.vis=e.isIntersecting},{rootMargin:'60px'});
+function cvs(st,l,mode){const cv=document.createElement('canvas');cv.setAttribute('role','img');cv.setAttribute('aria-label',`${st.name} star, level ${l}`);const o={cv,c:cv.getContext('2d'),st,l,mode,seed:Math.random()*40,vis:false};cv._o=o;all.push(o);io.observe(cv);return cv}
+// Final five, in this order. Crystal, Weave and Lattice stay in the code but aren't shown.
+const FINAL=['Polyhedra','Stellate','Solar','Nebula','Gyroscope'];
+const SHOWN=FINAL.map(n=>STYLES.find(s=>s.name===n));
+SHOWN.forEach(s=>delete s.cand);
+SHOWN[3].flav='<b>Gathering</b> · links and constellations count double';
+const ch=document.getElementById('choose');
+SHOWN.forEach((st,i)=>{const b=document.createElement('button');b.className='card';b.appendChild(cvs(st,6,'card'));b.insertAdjacentHTML('beforeend',`<h3>${st.name.toUpperCase()}${st.cand?' <span style="color:#c6ff3d;font-size:10px;letter-spacing:.14em">· NEW?</span>':''}</h3><p>${st.flav.replace(/<\/?b>/g,'')}</p><span class="go">CHOOSE</span>`);
+ b.onclick=()=>{[...ch.children].forEach((x,j)=>{x.classList.toggle('on',j===i);x.classList.toggle('off',j!==i);x.querySelector('.go').textContent=j===i?'CHOSEN ✓':'CHOOSE'})};ch.appendChild(b)});
+const root=document.getElementById('root');
+SHOWN.forEach((st,i)=>{const s=document.createElement('section');s.id='s'+i;
+ s.innerHTML=`<div class="in"><div class="head"><div><div class="kick">${st.cand?'REPLACEMENT CANDIDATE FOR CRYSTAL · 3D':`STAR STYLE ${i+1} / ${SHOWN.filter(x=>!x.cand).length} · 3D`}</div><h2>${st.name}</h2><p class="lede">${st.lede}</p><div class="flav">${st.flav}</div></div><div class="hero" data-hero><span>MAX LEVEL · RINGS + MOONS</span></div></div><div class="track" data-track></div></div>`;
+ root.appendChild(s);s.querySelector('[data-hero]').prepend(cvs(st,6,'hero'));
+ const tr=s.querySelector('[data-track]');st.steps.forEach((name,l)=>{const d=document.createElement('div');d.className='st';d.appendChild(cvs(st,l));d.insertAdjacentHTML('beforeend',`<b>LV ${l}</b><span>${name}</span>`);tr.appendChild(d)})});
+function paint(o,t){const S=Math.round(o.cv.clientWidth*DPR);if(!S)return;if(o.cv.width!==S)o.cv.width=o.cv.height=S;const tm=t+o.seed;
+ let items=o.st.g(o.l,tm);if(o.mode==='hero')items=[...items.map(i=>i.d?{...i,d:[i.d[0]*.72,i.d[1]*.72]}:{...i,p:i.p.map(([x,y])=>[x*.72,y*.72])}),...orbits(tm)];
+ draw(o.c,S,o.st.hue,items);if(o.l===6)liquid(o.c,S,o.st.hue,o.seed,tm)}
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function frame(now){const t=still?5:now/1000;for(const o of all)if(o.vis)paint(o,t);if(!still)requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

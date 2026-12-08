@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orebit · title backdrop options</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+<style>
+body{padding:24px max(3vw,14px) 50px;user-select:none}
+h1.hd{margin:0 0 6px;font-size:20px;letter-spacing:.14em;text-transform:uppercase}
+p.l{margin:0 0 18px;color:var(--dim);font-size:12.5px;max-width:720px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:16px;max-width:1300px}
+.cap{margin:0 0 6px;font-size:12px;letter-spacing:.16em;text-transform:uppercase}.cap i{font-style:normal;color:var(--acc);margin-right:6px}
+.sub{margin:0 0 8px;font-size:11px;color:var(--dim);min-height:32px}
+/* a preview of the real title layout inside a card */
+.pv{position:relative;aspect-ratio:9/14;overflow:hidden;border:1px solid var(--line);background:#000}
+.pv canvas.bg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pv .title{position:absolute;inset:0;z-index:2;background:none;animation:none;padding:14px;gap:14px}
+.pv .title>*{animation:none}
+.pv .title .tg{width:min(52%,240px)}
+.pv .title h1{font-size:clamp(30px,5.5vw,56px)}
+.pv .title .to{width:clamp(30px,6vw,46px)}
+.pv .btn{min-width:150px;height:40px;font-size:11px}
+</style></head><body>
+<h1 class="hd">Title backdrop · 4 options</h1>
+<p class="l">The real title layout over four different backdrops. All animate; colours follow the current system's palette. Pick a letter, or tell me what to mix.</p>
+<div class="g" id="g"></div>
+<script src="../js/data.js"></script><script src="../js/art.js"></script>
+<script>
+const TAU=Math.PI*2,DPR=Math.min(2,devicePixelRatio||1),H1=220,H2=265,rnd=(a,b)=>a+Math.random()*(b-a);
+const OPT=[
+ ['Starfield','Three depth layers of twinkling stars drifting past, with the odd shooting star.','star'],
+ ['Spiral galaxy','A slowly turning galaxy of thousands of dots behind the star, tilted and glowing at the core.','gal'],
+ ['Constellation net','Drifting stars that draw faint lines to their neighbours, like a living star chart. Ties in with the Sky view.','net'],
+ ['Nebula','Soft coloured clouds in the palette hues, slowly swirling over a dense field of tiny stars.','neb'],
+];
+const ids=STARS.map(x=>x[0]);
+$('#g').innerHTML=OPT.map((o,i)=>`<div><p class="cap"><i>${String.fromCharCode(65+i)}</i>${o[0]}</p><p class="sub">${o[1]}</p><div class="pv"><canvas class="bg" data-bg="${o[2]}"></canvas>
+<div class="title"><div class="tg"><canvas class="oc" data-k="s:${ids[i%ids.length]}:6"></canvas></div><h1>Orebit</h1><div class="tores">${[14,15,16,17,18,19].map(k=>`<div class="to">${oreHTML(k)}</div>`).join('')}</div><div class="tbtns"><button class="btn">Continue</button><button class="btn q">New game</button></div></div></div></div>`).join('');
+
+/* ---- backdrops ---- */
+const hs=(h,s,l,a=1)=>`hsla(${h},${s}%,${l}%,${a})`;
+function mkStars(n,layers=3){return[...Array(n)].map(()=>{const z=Math.random();return{x:Math.random(),y:Math.random(),z,r:rnd(.4,1.3)*(.5+z),ph:Math.random()*TAU,sp:rnd(.6,2.4),h:Math.random()<.3?rnd(H1,H2):200,s:Math.random()<.3?60:10}})}
+const BG={
+ star(W,Hh){const st=mkStars(190),sh=[];return(c,t,dt)=>{c.fillStyle='#000';c.fillRect(0,0,W,Hh);
+  for(const s of st){s.y-=dt*.004*(.2+s.z);if(s.y<0){s.y=1;s.x=Math.random()}const a=.35+.65*(.5+.5*Math.sin(t*s.sp+s.ph));c.fillStyle=hs(s.h,s.s,85,a*(.4+.6*s.z));c.beginPath();c.arc(s.x*W,s.y*Hh,s.r,0,TAU);c.fill()}
+  if(Math.random()<dt*.35)sh.push({x:rnd(.1,.9)*W,y:rnd(0,.4)*Hh,l:1,vx:rnd(220,360),vy:rnd(90,180)});
+  for(const s of sh){s.l-=dt*1.6;s.x+=s.vx*dt;s.y+=s.vy*dt;const g=c.createLinearGradient(s.x,s.y,s.x-s.vx*.12,s.y-s.vy*.12);g.addColorStop(0,`rgba(255,255,255,${Math.max(0,s.l)})`);g.addColorStop(1,'rgba(255,255,255,0)');c.strokeStyle=g;c.lineWidth=1.4;c.beginPath();c.moveTo(s.x,s.y);c.lineTo(s.x-s.vx*.12,s.y-s.vy*.12);c.stroke()}
+  for(let i=sh.length-1;i>=0;i--)if(sh[i].l<=0)sh.splice(i,1)}},
+ gal(W,Hh){const N=6500,P=[...Array(N)].map((_,i)=>{const arm=i%3,r=Math.pow(Math.random(),.7),a=Math.log(.12+r)*3.4+arm*TAU/3+rnd(-.5,.5)*(.4+r*.5);return{r:r+rnd(-.04,.04),a,j:rnd(.8,2),h:rnd(H1-20,H2+30)+r*30,b:rnd(.4,1)}}),bg=mkStars(90);
+  return(c,t,dt)=>{c.fillStyle='#000';c.fillRect(0,0,W,Hh);for(const s of bg){c.fillStyle=`rgba(255,255,255,${.2+.4*(.5+.5*Math.sin(t*s.sp+s.ph))})`;c.fillRect(s.x*W,s.y*Hh,s.r,s.r)}
+   const cx=W/2,cy=Hh*.38,R=W*.5,rot=t*.06;const g=c.createRadialGradient(cx,cy,0,cx,cy,R*.45);g.addColorStop(0,hs(40,90,72,.75));g.addColorStop(.3,hs(H2,70,50,.32));g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,W,Hh);
+   c.globalCompositeOperation='lighter';for(const p of P){const a=p.a+rot*(1.2-p.r),x=cx+Math.cos(a)*p.r*R,y=cy+Math.sin(a)*p.r*R*.6;c.fillStyle=hs(p.r<.2?40:p.h,80,p.r<.2?75:62,Math.min(1,p.b*(1.1-p.r*.5)));c.fillRect(x,y,p.j,p.j)}c.globalCompositeOperation='source-over'}},
+ net(W,Hh){const n=70,P=[...Array(n)].map(()=>({x:Math.random(),y:Math.random(),vx:rnd(-.01,.01),vy:rnd(-.01,.01),r:rnd(.8,1.8),ph:Math.random()*TAU}));
+  return(c,t,dt)=>{c.fillStyle='#000';c.fillRect(0,0,W,Hh);for(const p of P){p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.x<-.05)p.x=1.05;if(p.x>1.05)p.x=-.05;if(p.y<-.05)p.y=1.05;if(p.y>1.05)p.y=-.05}
+   const L=W*.26;c.lineWidth=1;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const dx=(P[i].x-P[j].x)*W,dy=(P[i].y-P[j].y)*Hh,d=Math.hypot(dx,dy);if(d<L){c.strokeStyle=hs(H1+30,70,70,(1-d/L)*.32);c.beginPath();c.moveTo(P[i].x*W,P[i].y*Hh);c.lineTo(P[j].x*W,P[j].y*Hh);c.stroke()}}
+   for(const p of P){c.fillStyle=hs(200,30,92,.55+.45*Math.sin(t*1.4+p.ph));c.beginPath();c.arc(p.x*W,p.y*Hh,p.r,0,TAU);c.fill()}}},
+ neb(W,Hh){const B=[[H1,.3,.3,.7],[H2,.72,.5,.8],[H1+60,.45,.8,.6],[310,.2,.68,.5]].map(([h,x,y,r],i)=>({h,x,y,r,ph:i*1.7})),st=mkStars(230);
+  return(c,t,dt)=>{c.fillStyle='#02030a';c.fillRect(0,0,W,Hh);c.globalCompositeOperation='lighter';for(const b of B){const x=(b.x+Math.cos(t*.07+b.ph)*.09)*W,y=(b.y+Math.sin(t*.06+b.ph)*.07)*Hh,r=b.r*W;const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,hs(b.h,80,48,.30));g.addColorStop(.5,hs(b.h+20,70,35,.12));g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,W,Hh)}
+   c.globalCompositeOperation='source-over';for(const s of st){c.fillStyle=`rgba(255,255,255,${(.25+.6*(.5+.5*Math.sin(t*s.sp+s.ph)))*(.4+.6*s.z)})`;c.fillRect(s.x*W,s.y*Hh,s.r,s.r)}}},
+};
+const cvs=[...document.querySelectorAll('canvas.bg')].map(cv=>({cv,c:cv.getContext('2d'),k:cv.dataset.bg,W:0,fn:null}));
+let t0=performance.now(),tl=0;
+(function f(now){Art.tick(now);const t=(now-t0)/1000,dt=Math.min(.05,t-tl);tl=t;
+ for(const o of cvs){const w=o.cv.clientWidth,h=o.cv.clientHeight;if(w!==o.W||!o.fn){o.W=w;o.cv.width=Math.round(w*DPR);o.cv.height=Math.round(h*DPR);o.fn=BG[o.k](w,h)}o.c.setTransform(DPR,0,0,DPR,0,0);o.fn(o.c,t,dt)}
+ requestAnimationFrame(f)})(performance.now());
+</script></body></html>

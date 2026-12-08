@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orebit · Void Line variations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;600&family=Manrope:wght@400;500;700&family=Outfit:wght@300;400;600&family=Sora:wght@300;400;600&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+<!-- Liquid texture in variation C adapted from collidingScopes/liquid-logo (MIT, (c) 2025 Alan Ang) -->
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#000;color:#eee;font:15px/1.45 system-ui,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+nav{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:10;display:flex;gap:2px;padding:5px;border-radius:999px;background:rgba(18,18,20,.86);border:1px solid rgba(255,255,255,.1);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+nav a{font:500 13px/1 'JetBrains Mono',monospace;color:#ddd;text-decoration:none;padding:8px 12px;border-radius:999px;white-space:nowrap}
+nav a:hover{background:rgba(255,255,255,.1)}
+section{min-height:100vh;padding:96px max(5vw,20px) 80px;background:var(--bg,#000);color:var(--fg);font-family:var(--fb);border-top:1px solid #141414}
+.in{max-width:1240px;margin:0 auto}
+.head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:center;margin-bottom:40px}
+.num{font:500 12px 'JetBrains Mono',monospace;color:var(--mut);letter-spacing:.08em}
+h2{font-family:var(--fd);font-weight:var(--fdw,400);font-size:48px;line-height:1;margin:10px 0 14px;letter-spacing:var(--fdl,-.02em)}
+.lede{color:var(--mut);margin:0;max-width:56ch;font-size:16px}
+.notes{margin:14px 0 0;padding:0;list-style:none;font-size:13px;color:var(--mut);display:grid;gap:4px}
+.notes b{color:var(--fg);font-weight:600}
+.hero{width:220px;height:220px}
+@media(max-width:700px){.head{grid-template-columns:1fr}.hero{width:160px;height:160px}}
+/* game mock */
+.game{display:grid;gap:28px;grid-template-columns:minmax(0,1fr);margin-bottom:56px}
+@media(min-width:960px){.game{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+.left{display:flex;flex-direction:column;gap:14px}
+.purse{text-align:center}
+.gold{font-family:var(--fd);font-weight:var(--fdw,400);font-size:56px;line-height:1;letter-spacing:var(--fdl,-.02em);font-variant-numeric:tabular-nums}
+.rate{font-size:13px;color:var(--mut);margin-top:6px}.rate b{color:var(--fg);font-weight:600}
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:var(--bpad,0);border:var(--bbd,0);border-radius:var(--brd,0);background:var(--bbg,transparent)}
+.cell{aspect-ratio:1;border:var(--cbd);border-radius:var(--crad);background:var(--cbg);display:grid;place-items:center}
+.cell canvas{width:92%;height:92%}
+.dig{display:flex;gap:14px;align-items:center}
+.bar{flex:1;height:6px;border-radius:6px;background:var(--trk);overflow:hidden}
+.bar i{display:block;height:100%;width:62%;background:var(--fill)}
+.depth{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border:var(--dbd);border-radius:var(--drad);background:var(--dbg)}
+.depth b{display:block;font-weight:600;font-size:15px}.depth span{font-size:12.5px;color:var(--mut)}
+.panel .tabs{display:flex}
+.tabs button{border:0;background:none;position:relative}
+.up{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:14px;align-items:center}
+.up .ic{width:40px;height:40px;display:grid;place-items:center}
+.up .ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.up h3{margin:0;font-size:15px;font-weight:600;line-height:1.2}
+.up p{margin:2px 0 0;font-size:12.5px;color:var(--mut);line-height:1.3}
+.up em{font-style:normal;font-size:12px;display:block;margin-top:3px}
+.buy{font-variant-numeric:tabular-nums;white-space:nowrap}
+/* ladder */
+.ladhead{display:flex;justify-content:space-between;gap:12px;margin-bottom:14px;font-size:13px;color:var(--mut)}
+.ladder{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.tier{border:var(--cbd);border-radius:var(--crad);background:var(--cbg);padding:12px 6px 10px;text-align:center}
+.tier canvas{width:88px;height:88px;display:block;margin:0 auto 8px}
+.tier b{display:block;font-size:12.5px;font-weight:600;line-height:1.15}
+.tier span{font-size:11px;color:var(--mut)}
+
+/* ===== A · Neon Wire ===== */
+.vA{--fg:#f2f2f2;--mut:#777;--fd:'Sora',sans-serif;--fdw:300;--fdl:-.035em;--fb:'Sora',sans-serif;--cbd:1px solid #141414;--crad:14px;--cbg:#060606;--trk:#151515;--fill:linear-gradient(90deg,#3ad7ff,#b56bff);--dbd:1px solid #161616;--drad:16px;--dbg:transparent;--acc:#3ad7ff}
+.vA .gold{font-size:60px}
+.vA .btn{height:46px;padding:0 26px;border-radius:999px;border:1px solid var(--acc);background:rgba(58,215,255,.06);color:#fff;font-weight:600;box-shadow:0 0 18px rgba(58,215,255,.3),inset 0 0 12px rgba(58,215,255,.15)}
+.vA .btn.off{border-color:#262626;background:none;box-shadow:none;color:#555}
+.vA .panel{border:1px solid #181818;border-radius:22px;padding:6px 20px 8px}
+.vA .tabs{gap:24px;border-bottom:1px solid #161616}
+.vA .tabs button{padding:16px 0 14px;color:#666;font-size:14.5px}
+.vA .tabs .on{color:#fff}
+.vA .tabs .on::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,#3ad7ff,#b56bff);box-shadow:0 0 10px rgba(90,170,255,.8)}
+.vA .tabs i{position:absolute;top:12px;right:-8px;width:5px;height:5px;background:#3ad7ff;transform:rotate(45deg);box-shadow:0 0 8px #3ad7ff}
+.vA .up{padding:14px 0;border-bottom:1px solid #121212}.vA .up:last-child{border:0}
+.vA .up .ic{color:#555;border:1px solid #1c1c1c;border-radius:12px}
+.vA .up.ok .ic{color:var(--acc);border-color:rgba(58,215,255,.35);box-shadow:0 0 12px rgba(58,215,255,.18)}
+.vA .up em{color:#9a9a9a}
+.vA .buy{min-width:78px;height:38px;padding:0 14px;border-radius:999px;border:1px solid #232323;background:none;color:#555;font-weight:600}
+.vA .up.ok .buy{border-color:var(--acc);color:#fff;box-shadow:0 0 14px rgba(58,215,255,.3),inset 0 0 10px rgba(58,215,255,.14)}
+
+/* ===== B · Mono Star ===== */
+.vB{--fg:#ededed;--mut:#6c6c6c;--fd:'JetBrains Mono',monospace;--fdw:400;--fdl:-.04em;--fb:'JetBrains Mono',monospace;--cbd:1px solid #1a1a1a;--crad:0;--cbg:#000;--trk:#141414;--fill:#c6ff3d;--dbd:1px solid #1f1f1f;--drad:0;--dbg:transparent;--acc:#c6ff3d}
+.vB h2{font-size:42px;text-transform:uppercase}
+.vB .gold{font-size:52px}
+.vB .purse::before{content:'GOLD // RESERVE';display:block;font-size:11px;letter-spacing:.2em;color:#555;margin-bottom:8px}
+.vB .board{gap:0;border-top:1px solid #1a1a1a;border-left:1px solid #1a1a1a}
+.vB .cell{border:0;border-right:1px solid #1a1a1a;border-bottom:1px solid #1a1a1a}
+.vB .btn{height:44px;padding:0 24px;border:0;background:var(--acc);color:#000;font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:13px}
+.vB .btn.off{background:none;border:1px solid #2a2a2a;color:#555}
+.vB .bar{border-radius:0;height:4px}
+.vB .panel{position:relative;border:1px solid #1f1f1f;padding:16px 18px}
+.vB .panel::before,.vB .panel::after{content:'';position:absolute;width:14px;height:14px;border:2px solid var(--acc)}
+.vB .panel::before{top:-1px;left:-1px;border-right:0;border-bottom:0}
+.vB .panel::after{bottom:-1px;right:-1px;border-left:0;border-top:0}
+.vB .tabs{gap:6px;margin-bottom:8px}
+.vB .tabs button{padding:6px 10px;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:#666}
+.vB .tabs .on{background:var(--acc);color:#000}
+.vB .tabs i{display:inline-block;width:6px;height:6px;background:var(--acc);margin-left:6px;vertical-align:1px}
+.vB .up{grid-template-columns:28px minmax(0,1fr) auto;padding:12px 0;border-bottom:1px dashed #1d1d1d}.vB .up:last-child{border:0}
+.vB .up .ic{width:28px;height:28px;color:#4a4a4a}
+.vB .up.ok .ic{color:var(--acc)}
+.vB .up h3{font-size:13.5px}
+.vB .up p{font-size:11.5px}
+.vB .up em{color:#555;font-size:11px;letter-spacing:.06em}
+.vB .up.ok em{color:#9a9a9a}
+.vB .buy{border:0;background:none;color:#444;font-size:13px;font-weight:600;padding:8px 0}
+.vB .buy::before{content:'[ '}.vB .buy::after{content:' ]'}
+.vB .up.ok .buy{color:var(--acc)}
+.vB .tier{border-color:#151515}
+
+/* ===== C · Liquid Line ===== */
+@keyframes liq{to{background-position:300% 0}}
+.vC{--bg:#050506;--fg:#f0f0f3;--mut:#75757d;--fd:'Outfit',sans-serif;--fdw:600;--fdl:-.03em;--fb:'Outfit',sans-serif;--cbd:0;--crad:18px;--cbg:#0e0e11;--trk:#17171b;--liq:linear-gradient(110deg,#ff5ec4,#7a5cff,#3ad7ff,#5effa8,#ffd25e,#ff5ec4);--fill:var(--liq);--dbd:0;--drad:20px;--dbg:#0e0e11}
+.vC .bar i{background-size:300% 100%;animation:liq 6s linear infinite}
+.vC .gold{background:var(--liq);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:liq 8s linear infinite}
+.vC .btn{height:48px;padding:0 26px;border:0;border-radius:16px;background:var(--liq);background-size:300% 100%;animation:liq 6s linear infinite;color:#0b0b0f;font-weight:600;font-size:16px}
+.vC .btn.off{background:#18181d;color:#55555c;animation:none}
+.vC .board{padding:10px;background:#0a0a0c;border-radius:26px}
+.vC .panel{background:#0a0a0c;border-radius:26px;padding:12px}
+.vC .tabs{gap:4px;padding:4px;border-radius:15px;background:#121216;margin-bottom:12px}
+.vC .tabs button{flex:1;height:40px;border-radius:11px;color:#6b6b73;font-weight:500}
+.vC .tabs .on{background:#202026;color:#fff}
+.vC .tabs i{position:absolute;top:8px;right:12px;width:6px;height:6px;border-radius:50%;background:var(--liq);background-size:300% 100%;animation:liq 4s linear infinite}
+.vC .rows{display:grid;gap:8px}
+.vC .up{padding:10px 10px 10px 12px;border-radius:18px;background:#111115}
+.vC .up .ic{border-radius:13px;background:#18181d;color:#55555c}
+.vC .up.ok .ic{color:#fff}
+.vC .up em{color:#8c8c95}
+.vC .buy{min-width:82px;height:42px;padding:0 12px;border:0;border-radius:13px;background:#18181d;color:#55555c;font-weight:600}
+.vC .up.ok .buy{background:var(--liq);background-size:300% 100%;animation:liq 6s linear infinite;color:#0b0b0f}
+
+/* ===== D · Constellation ===== */
+.vD{--bg:#020205;--fg:#eceef6;--mut:#6f7286;--fd:'Instrument Serif',serif;--fdw:400;--fdl:-.01em;--fb:'Manrope',sans-serif;--cbd:1px solid rgba(255,255,255,.05);--crad:50%;--cbg:radial-gradient(circle,rgba(255,255,255,.03),transparent 70%);--trk:rgba(255,255,255,.06);--fill:#ffd98a;--dbd:0;--drad:0;--dbg:transparent;--acc:#ffd98a}
+.vD h2{font-size:58px;font-style:italic}
+.vD .gold{font-size:76px}
+.vD .cell{border:0;border-radius:0;background:none;position:relative}
+.vD .cell::after{content:'';position:absolute;width:3px;height:3px;border-radius:50%;background:rgba(255,255,255,.18);left:50%;top:50%;margin:-1.5px}
+.vD .cell:has(canvas)::after{display:none}
+.vD .board{gap:4px;padding:8px;border:1px solid rgba(255,255,255,.06);border-radius:4px}
+.vD .btn{height:44px;padding:0 24px;border-radius:999px;border:1px solid var(--acc);background:none;color:var(--acc);font-weight:600;letter-spacing:.04em;box-shadow:0 0 22px rgba(255,217,138,.15)}
+.vD .btn.off{border-color:#24242c;color:#4a4b58;box-shadow:none}
+.vD .depth{border-top:1px solid rgba(255,255,255,.07);border-bottom:1px solid rgba(255,255,255,.07)}
+.vD .panel{padding:0 4px}
+.vD .tabs{justify-content:center;gap:30px;margin-bottom:18px}
+.vD .tabs button{padding:8px 0 14px;font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:#5d6072}
+.vD .tabs .on{color:#fff}
+.vD .tabs .on::after{content:'';position:absolute;left:50%;bottom:0;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--acc);box-shadow:0 0 10px var(--acc)}
+.vD .tabs i{position:absolute;top:4px;right:-9px;width:4px;height:4px;border-radius:50%;background:var(--acc)}
+.vD .rows{position:relative}
+.vD .rows::before{content:'';position:absolute;left:20px;top:28px;bottom:28px;width:1px;background:linear-gradient(rgba(255,217,138,.5),rgba(255,255,255,.08))}
+.vD .up{padding:12px 0;position:relative}
+.vD .up .ic{background:var(--bg);color:#4d5062;position:relative}
+.vD .up .ic::before{content:'';position:absolute;inset:6px;border:1px solid rgba(255,255,255,.1);transform:rotate(45deg)}
+.vD .up.ok .ic{color:var(--acc)}
+.vD .up.ok .ic::before{border-color:rgba(255,217,138,.45);box-shadow:0 0 14px rgba(255,217,138,.25)}
+.vD .up h3{font-family:'Instrument Serif',serif;font-weight:400;font-size:21px;line-height:1.05}
+.vD .up em{color:#8a8da0}
+.vD .buy{border:0;background:none;padding:6px 0;color:#4a4b58;font-weight:700;font-size:14px;border-bottom:1px solid #222330}
+.vD .up.ok .buy{color:var(--acc);border-color:rgba(255,217,138,.5)}
+.vD .tier{border:0;background:none}
+
+/* ===== E · Prism ===== */
+.vE{--fg:#fff;--mut:#7d7d7d;--fd:'Unbounded',sans-serif;--fdw:700;--fdl:-.04em;--fb:'Archivo',sans-serif;--cbd:1px solid #161616;--crad:6px;--cbg:#000;--trk:#141414;--fill:#fff;--dbd:1px solid #1d1d1d;--drad:6px;--dbg:transparent;--r:#ff2d55;--b:#2de1ff}
+.vE h2{text-transform:uppercase;font-size:40px}
+.vE h2,.vE .gold{text-shadow:-2px 0 var(--r),2px 0 var(--b)}
+.vE .gold{font-size:50px}
+.vE .bar{border-radius:0;height:5px}
+.vE .bar i{box-shadow:-2px 0 0 var(--r),2px 0 0 var(--b)}
+.vE .btn{height:46px;padding:0 26px;border:0;border-radius:6px;background:#fff;color:#000;font:700 13px 'Unbounded',sans-serif;text-transform:uppercase;letter-spacing:.04em;box-shadow:-3px 0 0 var(--r),3px 0 0 var(--b)}
+.vE .btn.off{background:none;border:1px solid #2a2a2a;color:#555;box-shadow:none}
+.vE .panel{border:1px solid #fff;border-radius:8px;padding:16px;box-shadow:-3px 0 0 var(--r),3px 0 0 var(--b)}
+.vE .tabs{gap:6px;margin-bottom:10px}
+.vE .tabs button{padding:8px 12px;border-radius:5px;font:500 11px 'Unbounded',sans-serif;text-transform:uppercase;color:#777}
+.vE .tabs .on{background:#fff;color:#000}
+.vE .tabs i{display:inline-block;width:6px;height:6px;background:var(--r);margin-left:6px;box-shadow:2px 0 0 var(--b)}
+.vE .up{padding:12px 0;border-bottom:1px solid #1a1a1a}.vE .up:last-child{border:0}
+.vE .up .ic{border:1px solid #222;border-radius:6px;color:#555}
+.vE .up.ok .ic{border-color:#fff;color:#fff;box-shadow:-2px 0 0 var(--r),2px 0 0 var(--b)}
+.vE .up h3{font:500 13px 'Unbounded',sans-serif;letter-spacing:-.01em}
+.vE .up em{color:#9a9a9a}
+.vE .buy{min-width:80px;height:38px;padding:0 12px;border-radius:5px;border:1px solid #262626;background:none;color:#555;font:700 12px 'Unbounded',sans-serif}
+.vE .up.ok .buy{border:0;background:#fff;color:#000;box-shadow:-2px 0 0 var(--r),2px 0 0 var(--b)}
+</style>
+</head>
+<body>
+<nav><a href="#vA">A Neon Wire</a><a href="#vB">B Mono Star</a><a href="#vC">C Liquid Line</a><a href="#vD">D Constellation</a><a href="#vE">E Prism</a></nav>
+<div id="root"></div>
+<script>
+{
+const NAMES=['Stone','Coal','Copper','Iron','Silver','Gold','Cobalt','Amethyst','Topaz','Ruby','Sapphire','Emerald','Diamond','Mithril','Adamantite','Orichalcum','Starmetal','Obsidian Heart','Voidstone','Heart of the Mountain'];
+const COL=[[220,10,74],[250,14,40],[22,85,62],[210,30,66],[220,25,88],[45,95,62],[222,88,64],[275,80,70],[38,95,62],[350,88,64],[218,92,66],[150,80,56],[190,75,86],[170,75,70],[105,80,60],[18,95,62],[52,100,76],[0,90,56],[270,92,66],[320,92,74]];
+const TAU=Math.PI*2,PHI=(1+Math.sqrt(5))/2,DPR=Math.min(2,window.devicePixelRatio||1);
+
+/* ================= geometry ================= */
+const reg=(n,r=1,rot=-Math.PI/2,sx=1,sy=1)=>Array.from({length:n},(_,i)=>[Math.cos(rot+i/n*TAU)*r*sx,Math.sin(rot+i/n*TAU)*r*sy]);
+const starO=(n,ri,rot=-Math.PI/2)=>Array.from({length:2*n},(_,i)=>{const a=rot+i/(2*n)*TAU,r=i%2?ri:1;return[Math.cos(a)*r,Math.sin(a)*r]});
+const trill=()=>{const p=[];for(const c of[-90,30,150])for(const d of[-24,24]){const a=(c+d)*Math.PI/180;p.push([Math.cos(a),Math.sin(a)])}return p};
+const rose=()=>Array.from({length:16},(_,i)=>{const a=-Math.PI/2+i/16*TAU,r=i%2?.3:(i%4?.62:1);return[Math.cos(a)*r,Math.sin(a)*r]});
+function norm(p){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const[x,y]of p){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+ const cx=(x0+x1)/2,cy=(y0+y1)/2,s=2/Math.max(x1-x0,y1-y0);return p.map(([x,y])=>[(x-cx)*s,(y-cy)*s])}
+const xf=(p,s=1,r=0,dx=0,dy=0)=>p.map(([x,y])=>[(x*Math.cos(r)-y*Math.sin(r))*s+dx,(x*Math.sin(r)+y*Math.cos(r))*s+dy]);
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const L=(p,a=1,w=1,c=1,cl=1)=>({p,a,w,c,cl});
+const D=(d,r=1,a=1,c=1)=>({d,r,a,c});
+
+const BASE=[reg(3),reg(4,1,-Math.PI/4),reg(5),reg(6),[[0,-1],[.62,0],[0,1],[-.62,0]],[[-.55,-.42],[.55,-.42],[.95,.42],[-.95,.42]],reg(8,1,-Math.PI/8),
+ [[0,-1],[.42,-.6],[.42,.55],[0,1],[-.42,.55],[-.42,-.6]],starO(4,.42),trill(),starO(5,.48),
+ [[-.45,-1],[.45,-1],[.7,-.75],[.7,.75],[.45,1],[-.45,1],[-.7,.75],[-.7,-.75]]].map(norm);
+const SHARDS=norm([[0,-1],[.18,-.72],[.18,-.2],[.45,-.62],[.66,-.4],[.42,.4],[.2,1],[-.2,1],[-.42,.4],[-.66,-.4],[-.45,-.62],[-.18,-.2],[-.18,-.72]]);
+const CROWN=norm([[-1,-.3],[-.7,-.85],[-.35,-.45],[0,-1],[.35,-.45],[.7,-.85],[1,-.3],[0,1]]);
+
+function baseG(t,time){const sh=BASE[t],n=sh.length,out=[L(sh)],rings=Math.floor(t/3);
+ for(let k=1;k<=rings;k++){const sp=t>=6?time*.12*(k%2?1:-1):0;out.push(L(xf(sh,1-.17*k,k*Math.PI/n+sp),.75-.1*k,.7))}
+ if(t>=6)for(const v of sh)out.push(L([[0,0],v],.3,.45,1,0));return out}
+function ringed(sh,count,time,spd=.15,c2=1){const n=sh.length,out=[L(sh)],st=.8/(count+1);
+ for(let k=1;k<=count;k++)out.push(L(xf(sh,1-st*k,k*Math.PI/n+time*spd*(k%2?1:-1)),.85-.1*k,.7,k===count?c2:1));return out}
+const spokes=(sh,a=.3)=>sh.map(v=>L([[0,0],v],a,.45,1,0));
+function starPoly(n,k,s=1,rot=0,a=1,w=1,c=1){const g=gcd(n,k),out=[];for(let j=0;j<g;j++){const p=[];for(let i=0;i<n/g;i++){const v=(j+i*k)%n,an=-Math.PI/2+rot+v/n*TAU;p.push([Math.cos(an)*s,Math.sin(an)*s])}out.push(L(p,a,w,c))}return out}
+function pursuit(p,u,N,a0=1,c=1,every=0){const out=[];let q=p;for(let k=0;k<N;k++){out.push(L(q,a0*(1-k/N*.55),k?.6:1,every&&k%every===0&&k?2:c));q=q.map((v,i)=>{const w=q[(i+1)%q.length];return[v[0]+(w[0]-v[0])*u,v[1]+(w[1]-v[1])*u]})}return out}
+function hypo(R,r,d,rot=0,s=1,N=700,a=1,c=1){const span=TAU*r/gcd(R,r),m=R-r+d,p=[];for(let i=0;i<=N;i++){const th=i/N*span;p.push([((R-r)*Math.cos(th)+d*Math.cos((R-r)/r*th))/m,((R-r)*Math.sin(th)-d*Math.sin((R-r)/r*th))/m])}return[L(xf(p,s,rot),a,.8,c,0)]}
+function brilliant(n,rot=0,s=1,dy=0){const A=i=>-Math.PI/2+rot+i*TAU/n,P=(a,r)=>[Math.cos(a)*r*s,Math.sin(a)*r*s+dy];
+ const T=[...Array(n)].map((_,j)=>P(A(j+.5),.5)),St=[...Array(n)].map((_,j)=>P(A(j),.76)),G=[...Array(2*n)].map((_,i)=>P(A(i/2),i%2?1:.94));
+ const out=[L(T,1,.9),L(G,1,1.1)];
+ for(let j=0;j<n;j++){const jn=(j+1)%n;out.push(L([St[j],T[j],St[jn]],.8,.6,1,0),L([G[(2*j-1+2*n)%(2*n)],St[j],G[2*j+1]],.65,.55,1,0),L([T[j],G[2*j+1]],.35,.45,1,0))}
+ return out}
+function metatron(s=1,rot=0,a=.5,c=1){const p=[[0,0],...reg(6,.5*s,-Math.PI/2+rot),...reg(6,s,-Math.PI/2+rot)],out=[];
+ for(let i=0;i<p.length;i++)for(let j=i+1;j<p.length;j++)out.push(L([p[i],p[j]],a,.5,c,0));return{out,pts:p}}
+function complete(n,s=1,rot=0,a=.45){const p=reg(n,s,-Math.PI/2+rot),out=[];for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)out.push(L([p[i],p[j]],a,.5,1,0));return{out,pts:p}}
+function times(n,m,rot=0,a=.55){const P=i=>{const an=-Math.PI/2+rot+i/n*TAU;return[Math.cos(an),Math.sin(an)]},out=[];for(let i=0;i<n;i++)out.push(L([P(i),P(i*m%n)],a,.5,1,0));return out}
+function lattice(rot=0){const pts=[],out=[];for(let q=-2;q<=2;q++)for(let r=-2;r<=2;r++)if(Math.abs(q+r)<=2)pts.push([(q+r/2)*.48,r*.4157]);
+ const p=xf(pts,1,rot);for(let i=0;i<p.length;i++)for(let j=i+1;j<p.length;j++)if(Math.hypot(pts[i][0]-pts[j][0],pts[i][1]-pts[j][1])<.5)out.push(L([p[i],p[j]],.6,.55,1,0));
+ out.push(L(xf(reg(6,1,0),1,rot),.9,1));return{out,pts:p}}
+
+/* 3D */
+const unit=v=>{const l=Math.hypot(...v);return v.map(x=>x/l)};
+function signs(v){let out=[[]];for(const x of v)out=out.flatMap(o=>x?[[...o,x],[...o,-x]]:[[...o,0]]);return out}
+const cyc=([a,b,c])=>[[a,b,c],[b,c,a],[c,a,b]];
+function edgesMin(V,tol){let m=1e9;const d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);for(let i=0;i<V.length;i++)for(let j=i+1;j<V.length;j++)m=Math.min(m,d(V[i],V[j]));
+ const E=[];for(let i=0;i<V.length;i++)for(let j=i+1;j<V.length;j++)if(d(V[i],V[j])<=m*tol)E.push([i,j]);return E}
+const solid=(V,tol=1.05)=>{V=V.map(unit);return{V,E:edgesMin(V,tol)}};
+const SOL={tetra:solid([[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]]),tetra2:solid([[-1,-1,-1],[-1,1,1],[1,-1,1],[1,1,-1]]),cube:solid(signs([1,1,1])),
+ octa:solid([[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]),icosa:solid(signs([0,1,PHI]).flatMap(cyc)),dodeca:solid([...signs([1,1,1]),...signs([0,1/PHI,PHI]).flatMap(cyc)])};
+{const V=[...SOL.icosa.V,...SOL.icosa.E.map(([i,j])=>unit(SOL.icosa.V[i].map((x,k)=>x+SOL.icosa.V[j][k])))];SOL.geo={V,E:edgesMin(V,1.22)}}
+function P3(v,ax,ay,az=0){let[x,y,z]=v,c=Math.cos(ay),s=Math.sin(ay);[x,z]=[x*c+z*s,-x*s+z*c];c=Math.cos(ax);s=Math.sin(ax);[y,z]=[y*c-z*s,y*s+z*c];c=Math.cos(az);s=Math.sin(az);[x,y]=[x*c-y*s,x*s+y*c];
+ const k=.9/(1-z*.2);return[x*k,y*k,z]}
+const dep=z=>.2+.8*Math.max(0,Math.min(1,(z+1)/2));
+function wire(sol,ax,ay,az=0,s=1,c=1,w=1,sy=1,nodes=0){const P=sol.V.map(v=>P3([v[0],v[1]*sy,v[2]],ax,ay,az)),out=sol.E.map(([i,j])=>L([[P[i][0]*s,P[i][1]*s],[P[j][0]*s,P[j][1]*s]],dep((P[i][2]+P[j][2])/2),w,c,0));
+ if(nodes)P.forEach(q=>out.push(D([q[0]*s,q[1]*s],nodes*(.7+.3*dep(q[2])),dep(q[2]),c)));return out}
+function seg3(P,s,c,w,chunk=5){const out=[];for(let i=0;i<P.length-1;i+=chunk-1){const q=P.slice(i,i+chunk);let z=0;q.forEach(v=>z+=v[2]);out.push(L(q.map(v=>[v[0]*s,v[1]*s]),dep(z/q.length),w,c,0))}return out}
+function orbit(time,r,tilt,c=2,dots=1,spin=.3){tilt=Math.PI/2-tilt;const P=[];for(let i=0;i<=72;i++){const a=i/72*TAU;P.push(P3([Math.cos(a)*r,0,Math.sin(a)*r],tilt,0,spin))}
+ const out=seg3(P,1,c,.6,4);for(let k=0;k<dots;k++){const a=time*.9+k*TAU/dots,q=P3([Math.cos(a)*r,0,Math.sin(a)*r],tilt,0,spin);out.push(D([q[0],q[1]],1.5,dep(q[2]),c))}return out}
+const TV=[...Array(16)].map((_,i)=>[i&1?1:-1,i&2?1:-1,i&4?1:-1,i&8?1:-1]),TE=[];
+for(let i=0;i<16;i++)for(let j=i+1;j<16;j++){const x=i^j;if(!(x&(x-1)))TE.push([i,j])}
+function tess(time,s=1,c=1,nodes=0){const a=time*.45,b=time*.27,P=TV.map(([x,y,z,w])=>{let c1=Math.cos(a),s1=Math.sin(a);[x,w]=[x*c1-w*s1,x*s1+w*c1];c1=Math.cos(b);s1=Math.sin(b);[y,z]=[y*c1-z*s1,y*s1+z*c1];
+ const k=1/(2.4-w*.6);return P3([x*k,y*k,z*k],.5,time*.15)});const out=TE.map(([i,j])=>L([[P[i][0]*s,P[i][1]*s],[P[j][0]*s,P[j][1]*s]],dep((P[i][2]+P[j][2])*1.4),.9,c,0));
+ if(nodes)P.forEach(q=>out.push(D([q[0]*s,q[1]*s],nodes,dep(q[2]*1.4),c)));return out}
+function knot(p,q,time,s=1,c=1,N=420,tube=0,w=1){const P=[];for(let i=0;i<=N;i++){const f=i/N*TAU,r=Math.cos(q*f)+2.2+tube;P.push(P3([r*Math.cos(p*f)/3.4,r*Math.sin(p*f)/3.4,-Math.sin(q*f)/3.4*1.6],.32+.18*Math.sin(time*.35),.25*Math.sin(time*.23),time*.2))}return seg3(P,s,c,w)}
+const ribbon=(p,q,time,s=1,c=1)=>[...knot(p,q,time,s,c,420,.16),...knot(p,q,time,s,c,420,-.16,.7)];
+const rot3=t=>[.5+.18*Math.sin(t*.37),t*.45];
+
+/* ================= per-variation rare tiers (tiers 13–20) ================= */
+const RARE={
+A:[t=>{const[ax,ay]=rot3(t);return[...wire(SOL.octa,ax,ay,0,.8,1,1,1.3),...wire(SOL.octa,ax,-ay*1.5,0,.42,2,.8,1.3)]},
+ t=>{const[ax,ay]=rot3(t);return[...wire(SOL.cube,ax,ay,0,1.12),...wire(SOL.octa,ax,ay,0,.98,2,.8)]},
+ t=>{const[ax,ay]=rot3(t);return[...wire(SOL.icosa,ax,ay,0,.98),...wire(SOL.dodeca,-ax,-ay*1.4,0,.45,2,.8)]},
+ t=>{const[ax,ay]=rot3(t);return[...wire(SOL.dodeca,ax,ay,0,.98),...wire(SOL.icosa,-ax,-ay*1.4,0,.48,2,.8)]},
+ t=>{const[ax,ay]=rot3(t);return[...wire(SOL.cube,ax,ay,0,1.12,1,.5),...wire(SOL.tetra,ax,ay,0,1.12),...wire(SOL.tetra2,ax,ay,0,1.12,2)]},
+ t=>{const[ax,ay]=rot3(t);return[...wire(SOL.icosa,ax,ay,0,.98),...wire(SOL.dodeca,ax,ay,0,.82,2,.8)]},
+ t=>{const[ax,ay]=rot3(t);return[...wire(SOL.geo,ax,ay,0,.98,1,.7),...wire(SOL.icosa,-ax,-ay*1.6,0,.45,2)]},
+ t=>[...tess(t,1.05),...orbit(t,1.12,1.2,2,2)]],
+B:[t=>[...starPoly(7,3,1,t*.08),...starPoly(7,2,.55,-t*.15,1,.8,2)],
+ t=>[...starPoly(8,3,1,t*.08),...starPoly(8,2,.62,-t*.2,1,.8,2)],
+ t=>[...starPoly(9,4,1,t*.06),...starPoly(9,2,.72,-t*.12,.8,.8),...starPoly(9,3,.42,t*.2,1,.8,2)],
+ t=>[...starPoly(12,5,1,t*.06),...starPoly(12,5,.72,-t*.1,.75,.8),...starPoly(12,5,.48,t*.16,1,.8,2)],
+ t=>[...hypo(11,4,6,t*.08,1,900,.9),...starPoly(11,4,.34,-t*.3,1,.8,2)],
+ t=>[L(reg(4,1,-Math.PI/4)),...pursuit(xf(reg(4,1,-Math.PI/4),1,t*.1),.055+.02*Math.sin(t*.6),34,1,1,7)],
+ t=>{const m=metatron(1,t*.1,.42);return[...m.out,...starPoly(6,2,.5,-t*.2,1,.9,2),L(reg(6,1,-Math.PI/2+t*.1),1,1)]},
+ t=>{const m=metatron(.5,-t*.15,.5);return[...starPoly(16,7,1,t*.05,.85,.8),...m.out,...orbit(t,1.08,1.25,2,1,.2),...orbit(t*1.3,1.08,1.25,2,1,-1.2),...orbit(t*.8,1.08,1.25,2,1,1.6)]}],
+C:[t=>[...ringed(norm(starO(6,.58)),4,t),...spokes(norm(starO(6,.58)))],
+ t=>brilliant(8,t*.05),
+ t=>[...ringed(norm(starO(8,.62)),5,t,.12),...spokes(norm(starO(8,.62)),.25)],
+ t=>[...xf2(norm(starO(12,.82)),.35,t),...brilliant(12,t*.05,.86)],
+ t=>[...ringed(norm(rose()),4,t,.1),...spokes(norm(rose()),.3)],
+ t=>[L(SHARDS),...pursuit(SHARDS,.12,7,.8),L([[0,-1],[0,1]],.4,.5,1,0),L([[.555,-.51],[.31,.7]],.4,.5,1,0),L([[-.555,-.51],[-.31,.7]],.4,.5,1,0)],
+ t=>[...ringed(norm(starO(16,.55)),2,t,.1),...brilliant(8,-t*.08,.5)],
+ t=>[...xf2(norm(starO(12,.8)),.3,-t*.6,1.12),L(CROWN),...brilliant(12,t*.05,.56,.12),...orbit(t,1.15,1.25,1,2)]],
+D:[t=>{const[ax,ay]=rot3(t);return wire(SOL.octa,ax,ay,0,.82,1,.9,1.3,2.2)},
+ t=>{const m=metatron(1,t*.06,.38);return[...m.out,...m.pts.map(p=>D(p,2))]},
+ t=>{const m=lattice(t*.06);return[...m.out,...m.pts.map(p=>D(p,1.8))]},
+ t=>{const[ax,ay]=rot3(t);return wire(SOL.icosa,ax,ay,0,.95,1,.9,1,2)},
+ t=>{const m=complete(12,1,t*.05,.32);return[...m.out,...m.pts.map(p=>D(p,2))]},
+ t=>[...times(64,2,t*.05,.42),...reg(16,1,-Math.PI/2+t*.05).map(p=>D(p,1.4))],
+ t=>[...times(96,2+(t*.12)%7,0,.38),...reg(24,1).map(p=>D(p,1.2))],
+ t=>{const[ax,ay]=rot3(t);return[...wire(SOL.geo,ax,ay,0,.92,1,.6,1,1.5),...wire(SOL.icosa,ax,ay,0,.92,2,.9,1,2.6),...orbit(t,1.12,1.2,2,3)]}],
+E:[t=>pursuit(reg(3,1,-Math.PI/2+t*.15),.09,16),
+ t=>pursuit(reg(6,1,-Math.PI/2-t*.12),.075,20),
+ t=>[...Array(7)].flatMap((_,k)=>starPoly(5,2,.86**k,k*.22+t*.2*(k%2?-1:1),1-k*.09,k?.7:1)),
+ t=>tess(t,1.05),
+ t=>ribbon(2,3,t,1.05),
+ t=>ribbon(3,5,t,1.05),
+ t=>[...ribbon(3,7,t,1.05),...pursuit(reg(7,.38,-Math.PI/2-t*.25),.1,8,.8)],
+ t=>[...pursuit(reg(4,.55,-Math.PI/4+t*.2),.08,18,.9),...ribbon(2,5,t,1.08),...orbit(t,1.14,1.25,1,2)]]};
+function xf2(sh,a,rot,s=1){return[L(xf(sh,s,rot),a,.6)]}
+
+function gen(v,t,time){if(t>=12)return RARE[v][t-12](time);const out=baseG(t,time);if(v==='D')BASE[t].forEach(p=>out.push(D(p,t<6?1.8:2)));return out}
+
+/* ================= renderer ================= */
+const hsl=(h,s,l,a=1)=>`hsla(${h},${s}%,${l}%,${a})`;
+function colorOf(v,t,c){const[h,s,l]=COL[t],ll=Math.max(62,l);
+ if(v==='B')return c===2?'#c6ff3d':'#f0f0f0';
+ if(v==='E')return'#fff';
+ if(v==='D')return c===2?hsl(h+50,s,80):hsl(h,Math.min(s,70),82);
+ return c===2?hsl(h+50,s,ll):hsl(h,s,ll)}
+function groups(items){const g=new Map();for(const it of items){if(it.d)continue;const k=it.c+'|'+Math.round(it.a*8)+'|'+it.w;if(!g.has(k))g.set(k,{c:it.c,a:Math.round(it.a*8)/8,w:it.w,ps:[]});g.get(k).ps.push(it)}return[...g.values()]}
+function buildPath(ps,R){const P=new Path2D();for(const it of ps){it.p.forEach(([x,y],i)=>i?P.lineTo(x*R,y*R):P.moveTo(x*R,y*R));if(it.cl)P.closePath()}return P}
+const PASSES={A:[[4.5,.07],[2.1,.2],[1,1]],B:[[3,.08],[.85,1]],C:[[4,.1],[2,.25],[1,1]],D:[[3,.06],[.8,.75]],E:[[2.6,.12],[1,1]]};
+function draw(c,S,v,t,items,time){const R=S*.41,lw=DPR*(.7+S/DPR/160);c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,S,S);c.translate(S/2,S/2);c.lineJoin='round';c.lineCap='round';
+ const G=groups(items).map(g=>({...g,P:buildPath(g.ps,R)})),dots=items.filter(i=>i.d);
+ const stroke=(col,dx=0,dy=0)=>{for(const[m,al]of PASSES[v])for(const g of G){c.globalAlpha=al*g.a*(v==='D'?.7:1);c.strokeStyle=col||colorOf(v,t,g.c);c.lineWidth=lw*g.w*m;if(dx||dy){c.save();c.translate(dx,dy);c.stroke(g.P);c.restore()}else c.stroke(g.P)}};
+ if(v==='E'){c.globalCompositeOperation='lighter';const o=1.3*DPR*(S/(DPR*90))**.5,an=time*.6;
+  [['#ff2050',Math.cos(an)*o,Math.sin(an)*o],['#20ff70',0,0],['#2060ff',-Math.cos(an)*o,-Math.sin(an)*o]].forEach(([col,dx,dy])=>stroke(col,dx,dy))}
+ else stroke();
+ for(const d of dots){const col=v==='D'?(d.c===2?'#ffd98a':'#fff'):colorOf(v,t,d.c),r=d.r*lw*1.1,tw=v==='D'?.65+.35*Math.sin(time*2+d.d[0]*9+d.d[1]*7):1;
+  c.globalAlpha=.22*d.a*tw;c.fillStyle=v==='D'?hsl(COL[t][0],80,75):col;c.beginPath();c.arc(d.d[0]*R,d.d[1]*R,r*3.2,0,TAU);c.fill();
+  c.globalAlpha=d.a*tw;c.fillStyle=col;c.beginPath();c.arc(d.d[0]*R,d.d[1]*R,r,0,TAU);c.fill()}
+ c.globalAlpha=1;c.globalCompositeOperation='source-over'}
+
+/* liquid texture (variation C rare tiers) */
+const GLS=512,glc=document.createElement('canvas');glc.width=glc.height=GLS;
+const gl=glc.getContext('webgl',{preserveDrawingBuffer:true});let U={};
+if(gl){const FS=`precision highp float;uniform vec2 R;uniform float T,seed;uniform vec3 c0,c1,c2;
+vec4 th(vec4 x){vec4 e=exp(2.*clamp(x,-9.,9.));return(e-1.)/(e+1.);}
+void main(){vec2 p=(gl_FragCoord.xy*2.-R)/R.y;float t=T*.45+seed;float an=seed*1.7+t*.05;p=mat2(cos(an),sin(an),-sin(an),cos(an))*p;
+ float lx=abs(.7-dot(p,p));vec2 v=p*(1.-lx)/.2+vec2(seed+t*.4);float ph=sin(t*.8)*.9;vec4 o=vec4(0.);
+ for(float i=1.;i<9.;i++){v+=cos(v.yx*i+vec2(0.,i)+ph)/i+.7;o+=(sin(vec4(v.x,v.y,v.y,v.x))+1.)*abs(v.x-v.y);}
+ o=th(2.*exp(lx-p.y*vec4(-1.,1.,2.,0.)*.6)/o);float f=clamp(dot(o.rgb,vec3(.3,.45,.25)),0.,1.);
+ vec3 col=f<.5?mix(c0,c1,f*2.):mix(c1,c2,(f-.5)*2.);gl_FragColor=vec4(col,1.);}`;
+ const sh=(ty,src)=>{const s=gl.createShader(ty);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(s));return s};
+ const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);gl.useProgram(pr);
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+ for(const n of['R','T','seed','c0','c1','c2'])U[n]=gl.getUniformLocation(pr,n)}
+function hsl2rgb(h,s,l){h=((h%360)+360)%360/360;s/=100;l/=100;const f=n=>{const k=(n+h*12)%12,a=s*Math.min(l,1-l);return l-a*Math.max(-1,Math.min(k-3,9-k,1))};return[f(0),f(8),f(4)]}
+function liquid(c,S,t,seed,time){if(!gl)return;const h=COL[t][0];gl.viewport(0,0,S,S);gl.uniform2f(U.R,S,S);gl.uniform1f(U.T,time);gl.uniform1f(U.seed,seed);
+ gl.uniform3fv(U.c0,hsl2rgb(h-30,95,52));gl.uniform3fv(U.c1,hsl2rgb(h+40,100,64));gl.uniform3fv(U.c2,[1,.97,.95]);gl.drawArrays(gl.TRIANGLES,0,3);
+ c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-atop';c.drawImage(glc,0,GLS-S,S,S,0,0,S,S);c.globalCompositeOperation='source-over'}
+
+/* ================= ore canvases ================= */
+const ores=[],live=[];
+const io=new IntersectionObserver(es=>{for(const e of es)e.target._o.vis=e.isIntersecting},{rootMargin:'80px'});
+function oreCanvas(v,t,cls){const cv=document.createElement('canvas');if(cls)cv.className=cls;cv.setAttribute('role','img');cv.setAttribute('aria-label',NAMES[t]);
+ const o={cv,c:cv.getContext('2d'),v,t,seed:Math.random()*40,toff:Math.random()*50,anim:t>=6,vis:false};cv._o=o;ores.push(o);if(o.anim){live.push(o);io.observe(cv)}return cv}
+function paint(o,time){const S=o.cv.width;if(!S)return;const tm=time+o.toff;draw(o.c,S,o.v,o.t,gen(o.v,o.t,tm),tm);if(o.v==='C'&&o.t>=12)liquid(o.c,S,o.t,o.seed,tm)}
+function sizeAll(){for(const o of ores){const S=Math.round(o.cv.clientWidth*DPR);if(!S)continue;if(o.cv.width!==S){o.cv.width=o.cv.height=S}paint(o,still?4:performance.now()/1000)}}
+
+/* ================= page ================= */
+const ICON={speed:'<path d="M4 9c5-5 11-5 16 0M12 6.5V21"/>',rich:'<path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/>',polish:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3.5v6M12 14.5v6M3.5 12h6M14.5 12h6"/>',auto:'<path d="M2.5 6H6l2 9h10.5l2-6.5H7"/><circle cx="9.5" cy="19" r="1.6"/><circle cx="17" cy="19" r="1.6"/>',crew:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'};
+const ROWS=[['speed','Sharper Picks','Ore shows up faster','Lv 4 · 2.10s','32',1],['rich','Richer Veins','Chance new ore arrives a tier higher','Lv 2 · 12%','152',1],['polish','Polishing Wheel','Every ore earns 50% more','Lv 7 · ×17.1','12.8K',0],['auto','Mine Cart','Merges a matching pair for you','Off','1.00K',0],['crew','Night Shift','Keep earning while you are away','Lv 1 · 25%','1.75K',0]];
+const VARS=[
+ ['A','Neon Wire','The Void Line you picked, pushed further. Each ore is a glowing line in its own colour. From Diamond up they turn into rotating 3D wireframes: octahedron, cube, icosahedron, dodecahedron, star compounds, a geodesic sphere, and a spinning four-dimensional hypercube at the top.',['<b>Menu</b> · borderless rows on hairlines, glowing outline buttons only when you can afford them']],
+ ['B','Mono Star','White line work only, like a technical drawing. Rare ores are star polygons, a spirograph, a twisting square vortex and Metatron\'s cube, with acid lime saved for the newest detail on each.',['<b>Menu</b> · a terse HUD: mono type, corner brackets, [ bracketed ] prices, lime when affordable']],
+ ['C','Liquid Line','Coloured lines for the common ores. Rare ores become cut-gem diagrams and layered stars, and their lines carry the liquid texture, so colour flows along every stroke.',['<b>Menu</b> · soft dark cards; anything you can afford wears a slowly moving liquid gradient']],
+ ['D','Constellation','Fine lines between glowing nodes, like a star chart. Rare ores become sacred geometry and string art. The second-to-last one slowly redraws itself.',['<b>Menu</b> · serif names hung on a single gold thread, no boxes at all']],
+ ['E','Prism','White lines whose edges split into red, green and blue. Rare ores are twisting vortexes, a pentagram tunnel, a hypercube and torus knots that shimmer as they turn.',['<b>Menu</b> · one bold white frame with a chromatic edge, solid white buttons when affordable']]];
+const BOARD=[0,0,1,-1,2,3,-1,5,7,-1,9,12,-1,14,4,17];
+const root=document.getElementById('root');
+for(const[v,name,lede,notes]of VARS){const sec=document.createElement('section');sec.className='v'+v;sec.id='v'+v;
+ sec.innerHTML=`<div class="in"><div class="head"><div><div class="num">VARIATION ${v} / E</div><h2>${name}</h2><p class="lede">${lede}</p><ul class="notes">${notes.map(n=>`<li>${n}</li>`).join('')}</ul></div><span data-hero></span></div>
+ <div class="game"><div class="left"><div class="purse"><div class="gold">48.2K</div><div class="rate"><b>1.27K</b> gold / second</div></div><div class="board" data-board></div>
+  <div class="dig"><button class="btn">Dig</button><div class="bar"><i></i></div></div>
+  <div class="depth"><div><b>Depth 1 · Quarry</b><span>Make an Amethyst to descend</span></div><button class="btn off">Descend</button></div></div>
+ <div class="panel"><div class="tabs"><button class="on">Shop</button><button>Relics<i></i></button><button>Goals</button><button>Book</button></div>
+  <div class="rows">${ROWS.map(([ic,n,d,l,c,ok])=>`<div class="up${ok?' ok':''}"><span class="ic"><svg viewBox="0 0 24 24">${ICON[ic]}</svg></span><div><h3>${n}</h3><p>${d}</p><em>${l}</em></div><button class="buy">${c}</button></div>`).join('')}</div></div></div>
+ <div class="ladhead"><span>All 20 tiers</span><span>tiers 1–12 shared · 13–20 unique to this variation</span></div><div class="ladder" data-ladder></div></div>`;
+ root.appendChild(sec);
+ sec.querySelector('[data-hero]').replaceWith(oreCanvas(v,19,'hero'));
+ const b=sec.querySelector('[data-board]');for(const t of BOARD){const cell=document.createElement('div');cell.className='cell';if(t>=0)cell.appendChild(oreCanvas(v,t));b.appendChild(cell)}
+ const lad=sec.querySelector('[data-ladder]');NAMES.forEach((n,t)=>{const d=document.createElement('div');d.className='tier';d.appendChild(oreCanvas(v,t));d.insertAdjacentHTML('beforeend',`<b>${n}</b><span>tier ${t+1}</span>`);lad.appendChild(d)})}
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.fonts.ready.then(sizeAll);sizeAll();
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(sizeAll,150)});
+function frame(now){if(!still){const time=now/1000;for(const o of live)if(o.vis)paint(o,time)}requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

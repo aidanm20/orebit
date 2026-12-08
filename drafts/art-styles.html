@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orebit · art style drafts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif&family=JetBrains+Mono:wght@400;600&family=Outfit:wght@300;400;600&family=Silkscreen&family=Sora:wght@300;400;600&display=swap" rel="stylesheet">
+<!-- Liquid texture for rare ores adapted from collidingScopes/liquid-logo (MIT, (c) 2025 Alan Ang) -->
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#111;font:15px/1.45 system-ui,sans-serif}
+nav{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:10;display:flex;gap:4px;padding:5px;border-radius:999px;background:rgba(24,24,26,.82);border:1px solid rgba(255,255,255,.12);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+nav a{font:500 13px/1 'IBM Plex Mono',monospace;color:#fff;text-decoration:none;padding:8px 12px;border-radius:999px}
+nav a:hover{background:rgba(255,255,255,.15)}
+section{min-height:100vh;padding:96px max(5vw,20px) 72px;background:var(--bg);color:var(--fg);font-family:var(--fb)}
+.in{max-width:1240px;margin:0 auto;display:grid;gap:48px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1000px){.in{grid-template-columns:380px minmax(0,1fr);align-items:start}}
+.num{font:500 13px 'IBM Plex Mono',monospace;color:var(--mut)}
+h2{font-family:var(--fd);font-weight:var(--fdw,600);font-size:44px;line-height:1;margin:8px 0 12px;letter-spacing:var(--fdl,-.01em)}
+.lede{color:var(--mut);margin:0 0 28px;max-width:38ch}
+/* mock game */
+.mock{border:var(--mbd);border-radius:var(--rad);padding:18px;background:var(--mbg)}
+.gold{font-family:var(--fd);font-weight:var(--fdw,600);font-size:46px;line-height:1;letter-spacing:var(--fdl,-.02em)}
+.rate{font-size:13px;color:var(--mut);margin:4px 0 16px}
+.rate b{color:var(--fg);font-weight:600}
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--gap,6px)}
+.cell{aspect-ratio:1;border:var(--cbd);border-radius:var(--crad);background:var(--cbg);display:grid;place-items:center;position:relative}
+.cell canvas{width:88%;height:88%}
+.dig{display:flex;gap:12px;align-items:center;margin-top:16px}
+.btn{height:46px;padding:0 22px;border:var(--bbd,0);border-radius:var(--brad);background:var(--acc);color:var(--btxt);font:600 16px var(--fb);box-shadow:var(--bsh,none);cursor:pointer}
+.bar{flex:1;height:8px;border-radius:var(--brad);background:var(--trk);overflow:hidden;border:var(--barbd,0)}
+.bar i{display:block;height:100%;width:62%;background:var(--fill,var(--acc))}
+/* ladder */
+.ladhead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;font-size:13px;color:var(--mut)}
+.ladder{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:var(--lgap,10px)}
+.tier{border:var(--cbd);border-radius:var(--crad);background:var(--cbg);padding:10px 6px 8px;text-align:center}
+.tier canvas{width:84px;height:84px;display:block;margin:0 auto 6px}
+.tier b{display:block;font-size:12.5px;font-weight:600;line-height:1.15}
+.tier span{font-size:11px;color:var(--mut)}
+.tier.rare{border:var(--rbd,var(--cbd))}
+canvas.px{image-rendering:pixelated}
+.hero{display:flex;gap:18px;align-items:center;margin:-6px 0 26px}
+.hero canvas{width:150px;height:150px;flex:none}
+.hero p{margin:0;font-size:13px;color:var(--mut)}
+.hero p b{display:block;color:var(--fg);font-size:15px}
+
+/* 01 ink & chrome */
+.s1{--bg:#fff;--fg:#0d0d0d;--mut:#6b6b6b;--acc:#0d0d0d;--btxt:#fff;--fd:'Instrument Serif',serif;--fdw:400;--fdl:-.01em;--fb:'IBM Plex Mono',monospace;--rad:0;--mbd:1px solid #0d0d0d;--mbg:#fff;--cbd:1px solid #e4e4e4;--crad:0;--cbg:#fff;--brad:0;--trk:#ececec;--gap:0px;--lgap:0px;--rbd:1px solid #e4e4e4}
+.s1 .board{border-top:1px solid #e4e4e4;border-left:1px solid #e4e4e4}
+.s1 .board .cell{border:0;border-right:1px solid #e4e4e4;border-bottom:1px solid #e4e4e4}
+.s1 .ladder{border-top:1px solid #e4e4e4;border-left:1px solid #e4e4e4}
+.s1 .tier{border:0;border-right:1px solid #e4e4e4;border-bottom:1px solid #e4e4e4}
+.s1 h2,.s1 .gold{font-size:54px}
+/* 02 void line */
+.s2{--bg:#000;--fg:#f2f2f2;--mut:#7a7a7a;--acc:#f2f2f2;--btxt:#000;--fd:'Sora',sans-serif;--fdw:300;--fdl:-.03em;--fb:'Sora',sans-serif;--rad:22px;--mbd:1px solid #1c1c1c;--mbg:#000;--cbd:1px solid #161616;--crad:14px;--cbg:#070707;--brad:999px;--trk:#161616;--fill:linear-gradient(90deg,#3cf,#c6f)}
+/* 03 riso */
+.s3{--bg:#f1ede3;--fg:#1f2047;--mut:#7d7a8c;--acc:#ff4f8b;--btxt:#1f2047;--fd:'Archivo',sans-serif;--fdw:800;--fdl:-.035em;--fb:'Archivo',sans-serif;--rad:4px;--mbd:2px solid #1f2047;--mbg:#f1ede3;--cbd:1.5px dashed rgba(31,32,71,.3);--crad:4px;--cbg:transparent;--brad:4px;--bbd:2px solid #1f2047;--bsh:3px 3px 0 #1f2047;--trk:transparent;--barbd:2px solid #1f2047;--fill:repeating-linear-gradient(-45deg,#ff4f8b 0 4px,#f1ede3 4px 7px);--rbd:1.5px solid #ff4f8b}
+.s3 h2{text-transform:uppercase}
+/* 04 earned colour */
+.s4{--bg:#0b0b0c;--fg:#ededed;--mut:#7c7c80;--acc:#ededed;--btxt:#0b0b0c;--fd:'Outfit',sans-serif;--fdw:600;--fb:'Outfit',sans-serif;--rad:28px;--mbd:0;--mbg:#141416;--cbd:0;--crad:16px;--cbg:#1b1b1e;--brad:14px;--trk:#222226;--fill:linear-gradient(90deg,#ff6a3d,#ffd23d,#3dffa8,#3db5ff,#b03dff)}
+/* 05 one bit */
+.s5{--bg:#fff;--fg:#000;--mut:#555;--acc:#2b36ff;--btxt:#fff;--fd:'Silkscreen',monospace;--fdw:400;--fdl:0;--fb:'JetBrains Mono',monospace;--rad:0;--mbd:3px solid #000;--mbg:#fff;--cbd:2px solid #000;--crad:0;--cbg:#fff;--brad:0;--bbd:3px solid #000;--bsh:4px 4px 0 #000;--trk:#fff;--barbd:3px solid #000;--fill:repeating-linear-gradient(90deg,#000 0 3px,#fff 3px 5px);--rbd:2px solid #2b36ff;--gap:6px}
+.s5 h2{font-size:38px}
+.s5 .gold{font-size:40px}
+.s5 .tier b{font-weight:600}
+</style>
+</head>
+<body>
+<nav><a href="#s1">01 Ink</a><a href="#s2">02 Void</a><a href="#s3">03 Riso</a><a href="#s4">04 Earned</a><a href="#s5">05 1-bit</a></nav>
+<div id="root"></div>
+
+<script>
+{
+const NAMES=['Stone','Coal','Copper','Iron','Silver','Gold','Cobalt','Amethyst','Topaz','Ruby','Sapphire','Emerald','Diamond','Mithril','Adamantite','Orichalcum','Starmetal','Obsidian Heart','Voidstone','Heart of the Mountain'];
+const COL=[[220,10,74],[250,14,40],[22,85,62],[210,30,66],[220,25,88],[45,95,62],[222,88,64],[275,80,70],[38,95,62],[350,88,64],[218,92,66],[150,80,56],[190,75,86],[170,75,70],[105,80,60],[18,95,62],[52,100,76],[0,90,56],[270,92,66],[320,92,74]];
+const RARE=12; // tiers from Diamond up get the liquid texture
+const STYLES=[
+ {id:1,name:'Ink & Chrome',lede:'White paper, black ink, no colour at all. Shape carries every tier. The rare ores turn to molten chrome.'},
+ {id:2,name:'Void Line',lede:'Pure black. Each ore is one lit line in its own colour, gaining inner rings as it climbs. Rare ores fill with moving light.'},
+ {id:3,name:'Riso Print',lede:'Off-white paper, navy ink and one fluorescent pink, printed slightly off-register. Halftone dots do the shading. Rare ores swim in printed liquid.'},
+ {id:4,name:'Earned Colour',lede:'Black board, grey low-poly stones. Colour seeps in tier by tier, and the rare ores run like oil on water.'},
+ {id:5,name:'One Bit',lede:'Black and white pixels with ordered dithering. Electric blue is saved for the rare ores alone.'}];
+const BOARD=[0,0,1,-1,2,3,-1,5,7,-1,9,12,-1,14,4,17];
+
+/* ---------- shapes ---------- */
+const TAU=Math.PI*2,DPR=Math.min(2,window.devicePixelRatio||1);
+const reg=(n,rot=-Math.PI/2,sx=1,sy=1)=>Array.from({length:n},(_,i)=>[Math.cos(rot+i/n*TAU)*sx,Math.sin(rot+i/n*TAU)*sy]);
+const star=(n,ri,rot=-Math.PI/2)=>Array.from({length:2*n},(_,i)=>{const a=rot+i/(2*n)*TAU,r=i%2?ri:1;return[Math.cos(a)*r,Math.sin(a)*r]});
+const trill=()=>{const p=[];for(const c of[-90,30,150])for(const d of[-24,24]){const a=(c+d)*Math.PI/180;p.push([Math.cos(a),Math.sin(a)])}return p};
+const rose=()=>Array.from({length:16},(_,i)=>{const a=-Math.PI/2+i/16*TAU,r=i%2?.3:(i%4?.62:1);return[Math.cos(a)*r,Math.sin(a)*r]});
+function norm(p){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const[x,y]of p){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+ const cx=(x0+x1)/2,cy=(y0+y1)/2,s=2/Math.max(x1-x0,y1-y0);return p.map(([x,y])=>[(x-cx)*s,(y-cy)*s])}
+const SH=[
+ [reg(3),.45],[reg(4,-Math.PI/4),.5],[reg(5),.5],[reg(6),.5],
+ [[[0,-1],[.62,0],[0,1],[-.62,0]],.45],
+ [[[-.55,-.42],[.55,-.42],[.95,.42],[-.95,.42]],.55],
+ [reg(8,-Math.PI/8),.52],
+ [[[0,-1],[.42,-.6],[.42,.55],[0,1],[-.42,.55],[-.42,-.6]],.45],
+ [star(4,.42),0],[trill(),.5],[star(5,.48),0],
+ [[[-.45,-1],[.45,-1],[.7,-.75],[.7,.75],[.45,1],[-.45,1],[-.7,.75],[-.7,-.75]],.55],
+ [[[-.55,-.75],[.55,-.75],[1,-.25],[0,1],[-1,-.25]],.45],
+ [star(6,.58),0],[star(8,.62),0],[star(12,.78),.5],[rose(),0],
+ [[[0,-1],[.18,-.72],[.18,-.2],[.45,-.62],[.66,-.4],[.42,.4],[.2,1],[-.2,1],[-.42,.4],[-.66,-.4],[-.45,-.62],[-.18,-.2],[-.18,-.72]],0],
+ [star(16,.55),0],
+ [[[-1,-.3],[-.7,-.85],[-.35,-.45],[0,-1],[.35,-.45],[.7,-.85],[1,-.3],[0,1]],.4]
+].map(([p,k])=>({p:norm(p),k}));
+
+const hsl=(h,s,l,a=1)=>`hsla(${h},${s}%,${l}%,${a})`;
+function hsl2rgb(h,s,l){h=((h%360)+360)%360/360;s/=100;l/=100;const f=n=>{const k=(n+h*12)%12,a=s*Math.min(l,1-l);return l-a*Math.max(-1,Math.min(k-3,9-k,1))};return[f(0),f(8),f(4)]}
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
+function trace(c,p,cx,cy,r,k=1){c.beginPath();p.forEach(([x,y],i)=>c[i?'lineTo':'moveTo'](cx+x*r*k,cy+y*r*k));c.closePath()}
+function facets(sh){const{p,k}=sh,out=[];for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
+ out.push({q:[a,b,[b[0]*k,b[1]*k],[a[0]*k,a[1]*k]],d:Math.cos(Math.atan2(my,mx)+2.3)})}return out}
+function poly(c,q,cx,cy,r){c.beginPath();q.forEach(([x,y],i)=>c[i?'lineTo':'moveTo'](cx+x*r,cy+y*r));c.closePath()}
+const geo=(S,t)=>({cx:S/2,cy:S/2,r:S*(t===19?.33:.4)});
+
+/* ---------- static painters (common tiers) ---------- */
+const PAINT={
+1(c,t,S){const{cx,cy,r}=geo(S,t),sh=SH[t],L=DPR;
+ if(t<=2){trace(c,sh.p,cx,cy,r);c.lineWidth=1.8*L;c.strokeStyle='#0d0d0d';c.lineJoin='round';c.stroke();if(t===2){trace(c,sh.p,cx,cy,r,.42);c.lineWidth=1*L;c.stroke()}return}
+ trace(c,sh.p,cx,cy,r);c.fillStyle='#0d0d0d';c.fill();
+ if(t>=6){c.strokeStyle='rgba(255,255,255,.4)';c.lineWidth=.8*L;
+  for(const f of facets(sh)){poly(c,f.q,cx,cy,r);c.stroke()}
+  if(t>=9){c.strokeStyle='rgba(255,255,255,.22)';trace(c,sh.p,cx,cy,r,(sh.k||.5)*.55);c.stroke()}}},
+2(c,t,S){const{cx,cy,r}=geo(S,t),sh=SH[t],L=DPR,[h,s,l]=COL[t],ll=Math.max(62,l),n=sh.p.length;
+ c.lineJoin='round';c.shadowColor=hsl(h,s,ll,.9);c.shadowBlur=9*L;
+ trace(c,sh.p,cx,cy,r);c.fillStyle=hsl(h,s,ll,.07);c.fill();c.lineWidth=1.5*L;c.strokeStyle=hsl(h,s,ll);c.stroke();
+ c.shadowBlur=4*L;const rings=Math.floor(t/3);
+ for(let k=1;k<=rings;k++){c.save();c.translate(cx,cy);c.rotate(k*Math.PI/n);trace(c,sh.p,0,0,r,1-.17*k);c.restore();c.lineWidth=1*L;c.strokeStyle=hsl(h,s,ll,.75-.1*k);c.stroke()}
+ if(t>=6){c.shadowBlur=0;c.lineWidth=.6*L;c.strokeStyle=hsl(h,s,ll,.3);c.beginPath();for(const[x,y]of sh.p){c.moveTo(cx,cy);c.lineTo(cx+x*r,cy+y*r)}c.stroke()}
+ c.shadowBlur=0},
+3(c,t,S){const{cx,cy,r}=geo(S,t),sh=SH[t],L=DPR,ink='#1f2047',pink='#ff4f8b';
+ c.save();c.globalCompositeOperation='multiply';
+ if(t>=4){trace(c,sh.p,cx+2.2*L,cy+1.6*L,r);c.fillStyle=pink;c.globalAlpha=.85;c.fill();c.globalAlpha=1}
+ trace(c,sh.p,cx,cy,r);c.save();c.clip();
+ const g=4.2*L,base=.12+t*.025,ang=.26,ca=Math.cos(ang),sa=Math.sin(ang);c.fillStyle=ink;
+ for(let i=-S;i<S*2;i+=g)for(let j=-S;j<S*2;j+=g){const x=cx+(i-S/2)*ca-(j-S/2)*sa,y=cy+(i-S/2)*sa+(j-S/2)*ca;
+  if(x<-g||y<-g||x>S+g||y>S+g)continue;const nx=(x-cx)/r,ny=(y-cy)/r,dk=Math.min(1,Math.max(0,base+(nx+ny)*.28+.18));
+  const rr=g*.55*Math.sqrt(dk);if(rr>.3){c.beginPath();c.arc(x,y,rr,0,TAU);c.fill()}}
+ c.restore();
+ c.lineJoin='round';c.strokeStyle=ink;c.lineWidth=1.6*L;trace(c,sh.p,cx,cy,r);c.stroke();
+ if(t>=6){c.lineWidth=.9*L;for(const f of facets(sh)){poly(c,f.q,cx,cy,r);c.stroke()}}
+ c.restore()},
+4(c,t,S){const{cx,cy,r}=geo(S,t),sh=SH[t],L=DPR,[h,s0,l0]=COL[t],m=Math.min(1,Math.pow(t/11,1.3)),s=s0*m,l=50+(l0-50)*m*.7;
+ for(const f of facets(sh)){poly(c,f.q,cx,cy,r);c.fillStyle=hsl(h,s,Math.max(8,Math.min(92,l+f.d*24)));c.fill();c.strokeStyle=c.fillStyle;c.lineWidth=.6;c.stroke()}
+ if(sh.k){trace(c,sh.p,cx,cy,r,sh.k);c.fillStyle=hsl(h,s,Math.min(92,l+10));c.fill()}
+ c.lineJoin='round';trace(c,sh.p,cx,cy,r);c.lineWidth=.8*L;c.strokeStyle=hsl(h,s,Math.min(95,l+30),.7);c.stroke()},
+5(c,t,S){const{cx,cy,r}=geo(S,t),sh=SH[t];
+ if(t<=2){trace(c,sh.p,cx,cy,r);c.fillStyle='rgb(222,222,222)';c.fill()}
+ else{for(const f of facets(sh)){poly(c,f.q,cx,cy,r);const v=Math.round(255*(.5+.42*f.d));c.fillStyle=`rgb(${v},${v},${v})`;c.fill();c.strokeStyle=c.fillStyle;c.lineWidth=.5;c.stroke()}
+  if(sh.k){trace(c,sh.p,cx,cy,r,sh.k);c.fillStyle='rgb(200,200,200)';c.fill()}}}
+};
+
+/* ---------- 1-bit pass ---------- */
+const BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>(v+.5)/16);
+function onebit(c,S,mask,liquid){const d=c.getImageData(0,0,S,S),a=d.data,ins=new Uint8Array(S*S);
+ for(let i=0;i<S*S;i++)ins[i]=mask?mask[i]:a[i*4+3]>110?1:0;
+ for(let y=0;y<S;y++)for(let x=0;x<S;x++){const i=y*S+x,o=i*4;if(!ins[i]){a[o+3]=0;continue}
+  const edge=!ins[i-1]||!ins[i+1]||!ins[i-S]||!ins[i+S]||x===0||y===0||x===S-1||y===S-1;
+  let col;if(edge)col=[0,0,0];else{const lum=(a[o]+a[o+1]+a[o+2])/765,th=BAY[(y&3)*4+(x&3)];
+   if(liquid){const lv=lum*2,b=Math.floor(lv+th);col=b<=0?[0,0,0]:b===1?[43,54,255]:[255,255,255]}else col=lum>th?[255,255,255]:[0,0,0]}
+  a[o]=col[0];a[o+1]=col[1];a[o+2]=col[2];a[o+3]=255}
+ c.putImageData(d,0,0)}
+
+/* ---------- liquid shader ---------- */
+const GLS=512,glc=document.createElement('canvas');glc.width=glc.height=GLS;
+const gl=glc.getContext('webgl',{preserveDrawingBuffer:true,premultipliedAlpha:false});
+const FS=`precision highp float;
+uniform vec2 R;uniform float T,seed,mode,cell;uniform vec3 c0,c1,c2,K;
+vec4 th(vec4 x){vec4 e=exp(2.*clamp(x,-9.,9.));return(e-1.)/(e+1.);}
+void main(){
+ vec2 fc=gl_FragCoord.xy,p=(fc*2.-R)/R.y;
+ float t=T*.45+seed;
+ float lx=abs(.7-dot(p,p))*K.z;
+ float an=seed*1.7+t*.05;p=mat2(cos(an),sin(an),-sin(an),cos(an))*p;
+ vec2 v=p*(1.-lx)/K.y+vec2(seed+t*.4);
+ float ph=sin(t*.8)*.9;
+ vec4 o=vec4(0.);
+ for(float i=1.;i<9.;i++){v+=cos(v.yx*i+vec2(0.,i)+ph)/i+.7;o+=(sin(vec4(v.x,v.y,v.y,v.x))+1.)*abs(v.x-v.y);}
+ o=th(K.x*exp(lx-p.y*vec4(-1.,1.,2.,0.)*.6)/o);
+ float f=clamp(dot(o.rgb,vec3(.3,.45,.25)),0.,1.);
+ vec3 col;
+ if(mode<.5){col=f<.5?mix(c0,c1,f*2.):mix(c1,c2,(f-.5)*2.);}
+ else if(mode<1.5){float e=smoothstep(0.,.7,f);float k=.5+.5*cos(e*7.5-p.y*2.2+.6);k=smoothstep(.2,.8,k);col=mix(c0,c2,k);col=mix(col,c1,.35*(1.-abs(k*2.-1.)));}
+ else if(mode<2.5){
+  vec2 q=mat2(.966,.259,-.259,.966)*fc/cell;vec2 g=fract(q)-.5;
+  vec2 q2=mat2(.259,.966,-.966,.259)*fc/cell;vec2 g2=fract(q2)-.5;
+  float e=smoothstep(0.,.65,f);
+  float ink=step(length(g),.5*sqrt(1.-e)+.04);float pk=step(length(g2),.6*sqrt(smoothstep(.05,.6,e)*(1.-ink)));
+  col=mix(c0,c2,pk*.9);col=mix(col,c1,ink);}
+ else{vec3 w=o.rgb/max(.001,o.r+o.g+o.b);float b=smoothstep(0.,.75,f);col=mix(c0*.32,(c0*w.r+c1*w.g+c2*w.b)*1.25,b)+vec3(1.)*pow(b,6.)*.8;}
+ gl_FragColor=vec4(col,1.);}`;
+const VS='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+let U={};
+if(gl){const sh=(ty,src)=>{const s=gl.createShader(ty);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(s));return s};
+ const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);gl.useProgram(pr);
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+ gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+ for(const n of['R','T','seed','mode','cell','c0','c1','c2','K'])U[n]=gl.getUniformLocation(pr,n)}
+function liquidParams(st,t){const[h]=COL[t];
+ if(st===1)return{mode:1,c:[[.04,.04,.045],[.45,.47,.5],[1,1,1]]};
+ if(st===2)return{mode:0,c:[hsl2rgb(h,80,6),hsl2rgb(h,95,55),hsl2rgb(h+40,100,93)]};
+ if(st===3)return{mode:2,c:[hex('#f1ede3'),hex('#1f2047'),hex('#ff4f8b')]};
+ if(st===4)return{mode:3,c:[hsl2rgb(h,95,60),hsl2rgb(h+70,95,60),hsl2rgb(h-70,95,60)]};
+ return{mode:0,c:[[0,0,0],[.5,.5,.5],[1,1,1]]}}
+function renderGL(S,st,t,seed,time){const P=liquidParams(st,t);gl.viewport(0,0,S,S);
+ gl.uniform2f(U.R,S,S);gl.uniform1f(U.T,time);gl.uniform1f(U.seed,seed);gl.uniform1f(U.mode,P.mode);gl.uniform1f(U.cell,3.6*DPR);gl.uniform3fv(U.K,window.KK||[2,.2,1]);
+ gl.uniform3fv(U.c0,P.c[0]);gl.uniform3fv(U.c1,P.c[1]);gl.uniform3fv(U.c2,P.c[2]);gl.drawArrays(gl.TRIANGLES,0,3)}
+
+/* ---------- ore canvases ---------- */
+const ores=[],live=[];
+function ring(c,st,t,S,time){if(t!==19||st===5)return;const L=DPR,cx=S/2,cy=S/2,col=st===1?'#0d0d0d':st===3?'#1f2047':st===2?hsl(320,92,74):'rgba(255,255,255,.55)';
+ c.save();c.translate(cx,cy);c.rotate(-.25);c.strokeStyle=col;c.lineWidth=1*L;if(st===3)c.setLineDash([3*L,3*L]);if(st===2){c.shadowColor=col;c.shadowBlur=8*L}
+ c.beginPath();c.ellipse(0,0,S*.47,S*.15,0,0,TAU);c.stroke();const a=time*1.1;c.setLineDash([]);c.fillStyle=col;c.beginPath();c.arc(Math.cos(a)*S*.47,Math.sin(a)*S*.15,2.4*L,0,TAU);c.fill();c.restore()}
+function paintLiquid(o,time){const{cv,c,t,st,seed}=o,S=cv.width,{cx,cy,r}=geo(S,t),sh=SH[t],L=DPR;
+ c.clearRect(0,0,S,S);if(!gl)return;renderGL(S,st,t,seed,time);
+ if(st===5){if(!o.mask){c.fillStyle='#000';trace(c,sh.p,cx,cy,r);c.fill();const a=c.getImageData(0,0,S,S).data;o.mask=new Uint8Array(S*S);for(let i=0;i<S*S;i++)o.mask[i]=a[i*4+3]>110?1:0}
+  c.drawImage(glc,0,GLS-S,S,S,0,0,S,S);onebit(c,S,o.mask,true);return}
+ const back=Math.sin(time*1.1)<0;if(back)ring(c,st,t,S,time);
+ c.save();trace(c,sh.p,cx,cy,r);c.clip();c.drawImage(glc,0,GLS-S,S,S,0,0,S,S);c.restore();
+ c.lineJoin='round';
+ if(st===1){c.strokeStyle='#0d0d0d';c.lineWidth=1.6*L;trace(c,sh.p,cx,cy,r);c.stroke();c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=.7*L;for(const f of facets(sh)){poly(c,f.q,cx,cy,r);c.stroke()}}
+ if(st===2){const[h,s,l]=COL[t];c.shadowColor=hsl(h,s,l);c.shadowBlur=12*L;c.strokeStyle=hsl(h,s,Math.max(70,l));c.lineWidth=1.6*L;trace(c,sh.p,cx,cy,r);c.stroke();c.shadowBlur=0}
+ if(st===3){c.strokeStyle='#1f2047';c.lineWidth=1.6*L;trace(c,sh.p,cx,cy,r);c.stroke()}
+ if(st===4){c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=.8*L;trace(c,sh.p,cx,cy,r);c.stroke();
+  const g=c.createRadialGradient(cx-r*.35,cy-r*.45,0,cx-r*.35,cy-r*.45,r*.5);g.addColorStop(0,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');c.save();trace(c,sh.p,cx,cy,r);c.clip();c.fillStyle=g;c.fillRect(0,0,S,S);c.restore()}
+ if(!back)ring(c,st,t,S,time)}
+function paintStatic(o){const{cv,c,t,st}=o,S=cv.width;c.clearRect(0,0,S,S);PAINT[st](c,t,S);if(st===5)onebit(c,S,null,false);else if(t===19)ring(c,st,t,S,0)}
+function sizeAll(){for(const o of ores){const css=o.cv.clientWidth;if(!css)continue;const S=o.st===5?Math.round(css/2.25):Math.round(css*DPR);
+ if(o.cv.width!==S){o.cv.width=o.cv.height=S;o.mask=null}if(!o.live)paintStatic(o)}}
+const io=new IntersectionObserver(es=>{for(const e of es)e.target._o.vis=e.isIntersecting},{rootMargin:'100px'});
+function oreCanvas(t,st){const cv=document.createElement('canvas');if(st===5)cv.className='px';cv.setAttribute('role','img');cv.setAttribute('aria-label',NAMES[t]);
+ const o={cv,c:cv.getContext('2d',{willReadFrequently:st===5}),t,st,seed:Math.random()*40,live:t>=RARE,vis:false};cv._o=o;ores.push(o);if(o.live){live.push(o);io.observe(cv)}return cv}
+
+/* ---------- page ---------- */
+const root=document.getElementById('root');
+for(const S of STYLES){const sec=document.createElement('section');sec.className='s'+S.id;sec.id='s'+S.id;
+ sec.innerHTML=`<div class="in"><div><div class="num">0${S.id} / 05</div><h2>${S.name}</h2><p class="lede">${S.lede}</p>
+ <div class="hero"><span data-hero></span><p><b>Heart of the Mountain</b>tier 20, the rarest ore</p></div>
+ <div class="mock"><div class="gold">48.2K</div><div class="rate"><b>1.27K</b> gold / second</div><div class="board" data-board></div>
+ <div class="dig"><button class="btn">Dig</button><div class="bar"><i></i></div></div></div></div>
+ <div><div class="ladhead"><span>All 20 tiers</span><span>tiers ${RARE+1}–20 use the liquid texture</span></div><div class="ladder" data-ladder></div></div></div>`;
+ root.appendChild(sec);
+ sec.querySelector('[data-hero]').replaceWith(oreCanvas(19,S.id));
+ const b=sec.querySelector('[data-board]');for(const v of BOARD){const cell=document.createElement('div');cell.className='cell';if(v>=0)cell.appendChild(oreCanvas(v,S.id));b.appendChild(cell)}
+ const lad=sec.querySelector('[data-ladder]');NAMES.forEach((n,t)=>{const d=document.createElement('div');d.className='tier'+(t>=RARE?' rare':'');d.appendChild(oreCanvas(t,S.id));
+  d.insertAdjacentHTML('beforeend',`<b>${n}</b><span>tier ${t+1}</span>`);lad.appendChild(d)})}
+document.fonts.ready.then(sizeAll);sizeAll();
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(sizeAll,150)});
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function frame(now){const time=still?3:now/1000;for(const o of live)if(o.vis&&o.cv.width)paintLiquid(o,time);if(!still)requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
