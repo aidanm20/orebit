@@ -429,3 +429,7 @@ button:focus-visible{outline:1px solid var(--acc);outline-offset:2px}
 [data-mp="dat"] .row{margin-bottom:8px}
 .setrow{flex-wrap:wrap}.seg{margin-left:auto}.seg button{padding:7px 9px}
 .mtabs button{padding:10px 2px;letter-spacing:.12em}
+
+/* fast taps: no double-tap-to-zoom (pinch zoom still works) */
+html,body,button,.board,.cell,[data-x]{touch-action:manipulation}
+.board{touch-action:none}
