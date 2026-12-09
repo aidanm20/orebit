@@ -48,8 +48,14 @@
      c.fillStyle=`rgba(255,255,255,${a})`;c.beginPath();c.arc(x,y,r,0,6.283);c.fill();
      if(r>3){c.strokeStyle=`rgba(255,255,255,${.5*a})`;c.beginPath();c.moveTo(x-r*3,y);c.lineTo(x+r*3,y);c.moveTo(x,y-r*3);c.lineTo(x,y+r*3);c.stroke()}});
     c.font='9px JetBrains Mono,monospace';c.textAlign='center';c.fillStyle=`rgba(190,205,230,${.38*A*clamp((o.age-draws)/1.2+.5)})`;const lx=P.reduce((a,p)=>a+p[0],0)/P.length,ly=Math.max(...P.map(p=>p[1]))+16;c.fillText(name.toUpperCase().split('').join(' '),lx,ly)})};
-  const loop=now=>{if(!t.isConnected)return;if(cv.clientWidth!==W||cv.clientHeight!==H){const old=inst;fit()}const dt=Math.min(.05,tp?(now-tp)/1000:.016);tp=now;draw(dt,false);requestAnimationFrame(loop)};
-  fit();if(Art.still||PREFS.fx==='low'){tp=5000;draw(0,true)}else requestAnimationFrame(loop)}
+  let nf=0,sum=0;
+  const still=()=>{try{tp=5000;draw(0,true)}catch(e){console.error(e)}};
+  const loop=now=>{if(!t.isConnected)return;
+   try{if(cv.clientWidth!==W||cv.clientHeight!==H)fit();const raw=tp?(now-tp)/1000:.016,dt=Math.min(.05,raw);
+    if(tp&&++nf>10&&nf<=40){sum+=raw;if(nf===40&&sum/30>.055){still();return}}   // slow machine: freeze it to a still sky instead of stuttering
+    tp=now;draw(dt,false)}catch(e){console.error(e);still();return}
+   requestAnimationFrame(loop)};
+  fit();if(Art.still||PREFS.fx==='low')still();else requestAnimationFrame(loop)}
  const go=()=>{if(t.classList.contains('out'))return;unlock();sfx('buy');t.classList.add('out');setTimeout(()=>t.remove(),700)};
  if(fresh)nw.addEventListener('click',()=>{go();setTimeout(()=>Tut.welcome(),500)});
  else{cont.hidden=false;nw.classList.add('q');cont.addEventListener('click',go);
